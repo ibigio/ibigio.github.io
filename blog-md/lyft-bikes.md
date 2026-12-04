@@ -4,6 +4,7 @@ slug: lyft-bikes
 date: January 2026
 reading_time: 12 min read
 hn: 46721703
+published: 2026-01-22
 ---
 
 One cold San Francisco summer morning in Haight-Ashbury, my commute down to Market was interrupted by the sight of a lucky duck taking the last Lyft bike – again.
