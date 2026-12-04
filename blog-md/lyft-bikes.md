@@ -3,6 +3,7 @@ title: Reverse engineering Lyft bikes for fun (and profit?)
 slug: lyft-bikes
 date: January 2026
 reading_time: 12 min read
+hn: 46721703
 ---
 
 One cold San Francisco summer morning in Haight-Ashbury, my commute down to Market was interrupted by the sight of a lucky duck taking the last Lyft bike – again.
@@ -464,7 +465,6 @@ If you made it to the end, you might just enjoy this stuff. So I leave you with 
 
 Happy hacking.
 
-<p style="text-align: right;"><a href="https://news.ycombinator.com/item?id=46721703" target="_blank">Hacker News Discussion →</a></p>
 
 <!-- [Hacker News Discussion →](https://news.ycombinator.com/item?id=46721703) -->
 

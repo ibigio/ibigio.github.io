@@ -1,9 +1,12 @@
 :root {
   color-scheme: light;
-  --text: #111;
-  --muted: #555;
-  --link: #877267;
-  --bg: #fff;
+  --font: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --text: #1c1a18;
+  --muted: #66605b;
+  --link: #9e4f2c;
+  --link-hover: #74371d;
+  --bg: #faf9f7;
   --profile-photo-size: 136px;
 }
 
@@ -13,6 +16,7 @@
     --text: #ddd;
     --muted: #888;
     --link: #a89388;
+    --link-hover: #c9b5a9;
     --bg: #111;
   }
 }
@@ -24,9 +28,11 @@ html {
 }
 
 body {
-  font-family: system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 450;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
   color: var(--text);
   background: var(--bg);
   padding: 5rem 1.5rem 3rem;
@@ -34,13 +40,17 @@ body {
   margin: 0 auto;
 }
 
+/* Links: accent color with a touch of weight, no underline; hover is a
+   slight color shift. */
 a {
   color: var(--link);
-  text-decoration: underline;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 a:hover {
-  text-decoration: none;
+  color: var(--link-hover);
 }
 
 /* Word explosion */
@@ -201,8 +211,10 @@ header {
 }
 
 h1.greeting {
-  font-size: 40px;
-  font-weight: 700;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   margin-bottom: 1rem;
 }
 
@@ -246,12 +258,20 @@ section h2 {
 }
 
 ul {
-  list-style: disc;
-  padding-left: 1.25rem;
+  list-style: none;
 }
 
 li {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45em;
+}
+
+/* Descriptions after a link: plain, in the main text color. */
+li i {
+  font-style: normal;
+}
+
+.sep {
+  color: var(--muted);
 }
 
 @media (max-width: 1000px) {
@@ -331,7 +351,6 @@ li {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 2rem;
 }
 
 .home-icon {
@@ -363,12 +382,17 @@ a.home-icon img {
 
 article header {
   display: block;
-  margin-bottom: 2rem;
+  margin-bottom: 2.75rem;
 }
 
 article header h1 {
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  /* pretty (not balance): balance turns a two-line title into a square block */
+  text-wrap: pretty;
+  margin-bottom: 1rem;
 }
 
 article header time {
@@ -378,29 +402,37 @@ article header time {
 
 .meta-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.25rem 1rem;
   font-size: 0.9rem;
 }
 
+.meta-row > * {
+  white-space: nowrap;
+}
+
+/* End-of-post signup: no floating box. A quiet rule closes the post, then
+   a centered line + form, so the block sits balanced under the column. */
 .subscribe-callout {
-  margin: 2.5rem auto 0;
-  padding: 1rem 1.25rem;
-  background: rgba(128, 128, 128, 0.06);
-  border-radius: 6px;
-  width: fit-content;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   text-align: center;
 }
 
 .subscribe-callout p {
-  margin: 0 0 0.75rem;
-  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
   color: var(--muted);
 }
 
 .subscribe-form {
   display: flex;
   gap: 0.5rem;
+  max-width: 24rem;
+  margin: 0 auto;
 }
 
 .subscribe-form input[type="email"] {
@@ -465,7 +497,12 @@ article header time {
 }
 
 article p {
-  margin-bottom: 1rem;
+  margin-bottom: 1.4em;
+}
+
+article p,
+article li {
+  line-height: 1.75;
 }
 
 article img {
@@ -514,14 +551,18 @@ article img.ssl-cert {
 }
 
 article h2 {
-  font-size: 1.4rem;
-  margin-top: 2rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 2.75rem;
   margin-bottom: 0.75rem;
 }
 
 article h3 {
-  font-size: 1rem;
-  margin-top: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin-top: 2rem;
   margin-bottom: 0.5rem;
 }
 
@@ -535,15 +576,19 @@ article ul { list-style: disc; }
 article ol { list-style: decimal; }
 
 article li {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.4em;
 }
 
 code {
-  font-family: monospace;
-  font-size: 0.9em;
-  background: rgba(128, 128, 128, 0.15);
-  padding: 0.2em 0.4em;
+  font-family: var(--mono);
+  font-size: 0.84em;
+  font-weight: 400;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  padding: 0.15em 0.35em;
   border-radius: 4px;
+  /* keep the chip intact when it wraps across lines */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 pre {
@@ -560,10 +605,19 @@ pre code.hljs {
   margin: 0 !important;
 }
 
+/* The light theme's cool #fafafa is nearly the page color and clashes with
+   the warm paper. Use a warm tint a clear step darker, close to the
+   "Technical summary" box. */
+@media (prefers-color-scheme: light) {
+  pre code.hljs {
+    background: #f5f3ef;
+  }
+}
 pre code {
   background: none;
   padding: 0;
   font-size: 0.875rem;
+  font-weight: 450;
   line-height: 1.5;
 }
 
@@ -603,7 +657,7 @@ details.details-block[open] > summary {
 
 hr {
   border: none;
-  border-top: 1px solid var(--muted);
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   margin: 2rem 0;
 }
 
@@ -664,4 +718,143 @@ em { font-style: italic; }
   color: var(--muted);
   text-align: center;
   margin: 0.5rem 0;
+}
+
+/* Buttons and inputs don't inherit the page font by default */
+.subscribe-btn,
+.subscribe-form input {
+  font-family: inherit;
+}
+
+@media (max-width: 600px) {
+  article header h1 {
+    font-size: 2.2rem;
+  }
+}
+
+/* "Artifacts" (report forms, message bubbles): set in the device's own UI
+   font so they read like real screenshots, distinct from the essay text. */
+.form-field,
+.chat {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.form-field a,
+.chat a {
+  font-weight: 400;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+/* Footnotes as sidenotes in the right margin (see /js/sidenotes.js).
+   Falls back to the regular footnotes list without JS, and to notes that
+   expand inline on click when the window is too narrow for a margin. */
+.footnote-ref {
+  padding: 0 0.15em;
+  border-radius: 4px;
+}
+
+.footnote-ref:hover,
+.footnote-ref.active,
+.footnote-ref.open {
+  background: color-mix(in srgb, var(--link) 15%, transparent);
+}
+
+.sidenote-num {
+  color: var(--link);
+  font-weight: 600;
+  font-size: 0.75em;
+  vertical-align: 0.35em;
+  margin-right: 0.35em;
+}
+
+.sidenote {
+  display: none;
+}
+
+.sidenotes-on article {
+  position: relative;
+}
+
+.sidenotes-on .sidenote {
+  display: block;
+  position: absolute;
+  left: calc(100% + 2rem);
+  width: var(--sidenote-width, 220px);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted);
+  padding-left: 0.75rem;
+  border-left: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidenotes-on .sidenote p {
+  margin: 0;
+}
+
+.sidenotes-on .sidenote p:first-of-type {
+  display: inline;
+}
+
+.sidenotes-on .sidenote.active {
+  color: var(--text);
+  border-left-color: var(--link);
+}
+
+.sidenotes-on .footnotes,
+.sidenotes-on .footnote-inline {
+  display: none;
+}
+
+.footnote-inline {
+  margin: -0.4rem 0 1rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+  background: rgba(128, 128, 128, 0.07);
+  border-left: 2px solid var(--link);
+  border-radius: 0 6px 6px 0;
+}
+
+.footnote-inline p {
+  display: inline;
+  margin: 0;
+}
+
+/* Site name above the post title: the way home, and whose site this is.
+   Desktop: its baseline lines up with the bottom of the drawn tree. The
+   fixed 64px icon box ends at 84px, but the 870x655 drawing is letterboxed
+   inside it, so the ground line is at ~76px. Body padding-top is 80px.
+   Phones: the tree sits in the same row, tops aligned. */
+.site-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1;
+  margin-top: -16.5px;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 1000px) {
+  /* Same as desktop: the name sits on the tree's ground line, which is
+     letterboxed ~8px above the bottom of its 64px box. */
+  .article-header-row {
+    align-items: flex-end;
+  }
+
+  .site-name {
+    margin-top: 0;
+    margin-bottom: 6px;
+  }
+}
+
+/* Writing index: same list style as the homepage (no bullets) */
+article ul.post-list {
+  list-style: none;
+  padding-left: 0;
 }

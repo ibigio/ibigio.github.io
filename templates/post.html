@@ -9,6 +9,9 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/vendor/atom-one-light.min.css" media="(prefers-color-scheme: light)">
   <link rel="stylesheet" href="/vendor/atom-one-dark.min.css" media="(prefers-color-scheme: dark)">
@@ -19,7 +22,7 @@
   <article>
     <header>
       <div class="article-header-row">
-        <a href="/" class="back">← Back</a>
+        <a href="/" class="site-name">ilan bigio</a>
         <a href="/" class="home-icon" aria-label="Home">
           <picture>
             <source srcset="/images/tree-outline-white.svg" media="(prefers-color-scheme: dark)">
@@ -30,7 +33,9 @@
       <h1>$title$</h1>
       <div class="meta-row">
         <time datetime="$date$">$date$$if(reading_time)$ · $reading_time$$endif$</time>
-        <a href="https://ilanbigio.substack.com/subscribe" target="_blank">Subscribe →</a>
+$if(hn)$
+        <a href="https://news.ycombinator.com/item?id=$hn$" target="_blank" rel="noopener noreferrer">Hacker News discussion ↗</a>
+$endif$
       </div>
     </header>
 
@@ -49,5 +54,6 @@ $body$
       if (footnotes && callout) footnotes.before(callout);
     </script>
   </article>
+  <script src="/js/sidenotes.js"></script>
 </body>
 </html>
