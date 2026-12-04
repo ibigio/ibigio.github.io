@@ -248,7 +248,14 @@ h1.greeting {
 
 .bio {
   margin-bottom: 1rem;
-  max-width: 460px;
+  max-width: 480px;
+}
+
+/* Second sentence starts its own line (so "human." ends the first) and
+   splits evenly, rather than leaving "at OpenAI." dangling. */
+.bio-now {
+  display: block;
+  text-wrap: balance;
 }
 
 header nav a + a {
