@@ -1,3 +1,31 @@
+/* Satoshi, self-hosted from /fonts (Fontshare, free for personal and
+   commercial use: https://www.fontshare.com/fonts/satoshi). The 500 and 700
+   files are preloaded from each page's head.
+   font-display: optional = if the font isn't ready at first paint, that page
+   view keeps the system font instead of swapping (no layout jump); it's
+   cached for the next page. */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: optional;
+}
+
 :root {
   color-scheme: light;
   --font: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
