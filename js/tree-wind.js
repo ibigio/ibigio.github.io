@@ -28,6 +28,9 @@
   let angle = 0, speed = 0, frameId = 0, lastNow = 0, lastTick = -1, clock = 0;
   let queued = false, nextGustAt = 0, lastAsk = 0, power = 1, dropped = 0, landed = 0, clearing = null;
   const gusts = [], leaves = [], flyers = [];
+  // Tell the visitor counter, at most once per page view, that someone played with the tree.
+  const counted = {};
+  const count = (name) => { if (!counted[name] && window.umami) { counted[name] = true; try { window.umami.track(name); } catch (e) {} } };
   const save = (n) => { try { localStorage.setItem(KEY, String(n)); } catch (e) {} };
 
   // ---- leaves and the pile
@@ -258,9 +261,9 @@
     renderPile(landed, landed - 1);
 
     // A mouse sends a gust by moving onto the tree; a finger by tapping it. Tapping the pile clears it.
-    svg.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') request(); });
-    svg.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'mouse') request(); });
-    pileHit.addEventListener('pointerdown', (event) => { event.stopPropagation(); sweep(); });
+    svg.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { request(); count('tree-gust'); } });
+    svg.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'mouse') { request(); count('tree-gust'); } });
+    pileHit.addEventListener('pointerdown', (event) => { event.stopPropagation(); if (landed && !clearing) count('tree-clear'); sweep(); });
     // Quick repeated taps must not double-tap zoom the page. CSS asks for this too (touch-action);
     // cancelling the second tap's default covers browsers that zoom anyway.
     let lastTouch = 0;
