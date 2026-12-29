@@ -131,7 +131,7 @@
   // ---- clearing the pile: a breeze from the right catches each leaf as it passes and it drifts off behind the trunk
 
   function fly(at, t, delay, hidden) {
-    const F = { t0: t + delay, at, hidden, dur: rand(1.7, 3.2), hop: rand(0, 24), curl: rand(6, 18), endX: rand(400, 450), endY: rand(350, 560),
+    const F = { t0: t + delay, at, hidden, dur: rand(1.2, 2.2), hop: rand(0, 24), curl: rand(6, 18), endX: rand(400, 450), endY: rand(350, 560),
       spin: rand(110, 240), way: Math.random() < 0.25 ? 1 : -1, node: makeLeaf(falling) };
     flyers.push(F);
     return F;
@@ -161,19 +161,19 @@
   function drawSweep(t) {
     const a = t - clearing.t0, n = clearing.total;
     if (a < 0) return;
-    dash(sweepLine, a / 1.6);
+    dash(sweepLine, a / 1.2);
     if (!clearing.fl) {
       const m = n > 2 ? moundScale(n) : 0, from = [];
       if (n > 2) from.push(spot(n - 1));
       for (let i = n > 2 ? 1 : 0; i < n; i++) from.push(n > 2 ? { x: PILE_X + rand(-85, 85) * m, y: GROUND_Y - rand(6, 50) * m, rot: rand(55, 125), flip: Math.random() < 0.5 ? -1 : 1 } : spot(i));
       // Each leaf goes when the front of the breeze line reaches it, give or take, and one goes last.
-      const reach = (at) => 2 * Math.max(0, (855 - at.x) / 409);
+      const reach = (at) => 1.1 * Math.max(0, (855 - at.x) / 409);
       from.sort((p, q) => q.x - p.x);
-      clearing.fl = from.map((at, i) => fly(at, t, reach(at) + rand(0, 0.45) + (n > 2 && i === n - 1 ? 0.5 : 0), true));
+      clearing.fl = from.map((at, i) => fly(at, t, reach(at) + rand(0, 0.3) + (n > 2 && i === n - 1 ? 0.35 : 0), true));
     }
-    // The pile becomes leaves as they go: each one takes its share of the mound over its first half second.
+    // The pile becomes leaves as they go: each one takes its share of the mound over its first moments.
     let left = 0;
-    clearing.fl.forEach((F) => { left += 1 - unit((t - F.t0) / 0.5); });
+    clearing.fl.forEach((F) => { left += 1 - unit((t - F.t0) / 0.4); });
     left /= n;
     if (n > 2) renderPile(n, -1, left > 0.02 ? Math.sqrt(left) : 0);
     else {
