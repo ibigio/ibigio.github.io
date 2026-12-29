@@ -64,12 +64,12 @@
           // Which tree to show. The green tree is the default. Spring, fall and winter each run for a few
           // weeks a year (northern seasons, by the visitor's own date), and ?season=spring|fall|winter previews one.
           (function () {
-            // Each seasonal image turns to white line by itself in dark mode, so one file serves both themes.
+            // Dark mode needs its own file: iOS Safari doesn't reliably apply a dark mode rule inside an SVG image.
             var SEASONS = {
               summer: { img: 'images/tree.svg', dark: 'images/tree-outline-white.svg', live: 'images/tree-live.svg' },
-              spring: { from: [3, 20], to: [4, 10], img: 'images/tree-spring.svg?v=10', live: 'images/tree-live-spring.svg' },
-              fall: { from: [10, 20], to: [11, 15], img: 'images/tree-fall.svg?v=10', live: 'images/tree-live-fall.svg' },
-              winter: { from: [12, 15], to: [1, 5], img: 'images/tree-winter.svg?v=10', live: 'images/tree-live-winter.svg' }
+              spring: { from: [3, 20], to: [4, 10], img: 'images/tree-spring.svg?v=11', dark: 'images/tree-spring-dark.svg', live: 'images/tree-live-spring.svg' },
+              fall: { from: [10, 20], to: [11, 15], img: 'images/tree-fall.svg?v=11', dark: 'images/tree-fall-dark.svg', live: 'images/tree-live-fall.svg' },
+              winter: { from: [12, 15], to: [1, 5], img: 'images/tree-winter.svg?v=11', dark: 'images/tree-winter-dark.svg', live: 'images/tree-live-winter.svg' }
             };
             // Set to false to show the green tree all year; ?season= still previews the others.
             var SCHEDULE_ON = true;
