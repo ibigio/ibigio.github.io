@@ -122,9 +122,14 @@
     // A gust that was only just set off gives way to the sweep.
     queued = false;
     while (gusts.length && clock - gusts[gusts.length - 1] < 0.25) gusts.pop();
-    for (let n = leaves.length - 1; n >= 0; n--) if (leaves[n].t0 > clock) { leaves[n].node.remove(); leaves.splice(n, 1); }
-    leaves.slice().sort((p, q) => p.t0 - q.t0).forEach((L, i) => { L.i = i; L.spot = spot(i); });
-    dropped = leaves.length;
+    // The breeze takes the leaves that are still falling too, so nothing lands on the cleared ground afterwards.
+    leaves.forEach((L) => {
+      const pose = leafPose(clock - L.t0, L);
+      L.node.remove();
+      if (pose) fly({ x: pose[0], y: pose[1], rot: pose[2], flip: pose[4] }, clearing.t0, rand(0, 0.2), false);
+    });
+    leaves.length = 0;
+    dropped = 0;
     wake();
   }
 
