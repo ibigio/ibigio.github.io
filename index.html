@@ -23,7 +23,7 @@
   <link rel="alternate" type="application/rss+xml" title="Ilan Bigio" href="/feed.xml">
   <link rel="preload" href="/fonts/Satoshi-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,6 +59,31 @@
           <img src="images/tree.svg" alt="Tree">
         </picture>
         <script>
+          // Which tree to show. The green tree is the default. Spring, fall and winter each run for a few
+          // weeks a year (northern seasons, by the visitor's own date), and ?season=spring|fall|winter previews one.
+          (function () {
+            var SEASONS = {
+              spring: { from: [3, 20], to: [4, 10], img: 'images/tree-spring.svg', live: 'images/tree-live-spring.svg' },
+              fall: { from: [10, 20], to: [11, 15], img: 'images/tree-fall.svg', live: 'images/tree-live-fall.svg' },
+              winter: { from: [12, 15], to: [1, 5], img: 'images/tree-winter.svg', live: null } // no swing or leaves yet
+            };
+            // The seasonal drawings are still drafts. Until this is true they show only through ?season=.
+            var SCHEDULE_ON = false;
+            var name = 'summer', asked = /[?&]season=(spring|summer|fall|winter)\b/.exec(location.search);
+            var now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate(), k, a, b;
+            if (asked) name = asked[1];
+            else if (SCHEDULE_ON) for (k in SEASONS) {
+              a = SEASONS[k].from[0] * 100 + SEASONS[k].from[1]; b = SEASONS[k].to[0] * 100 + SEASONS[k].to[1];
+              if (a <= b ? today >= a && today <= b : today >= a || today <= b) name = k; // winter wraps the new year
+            }
+            // Dark mode is the outline tree all year, for now.
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) name = 'summer';
+            var season = SEASONS[name], holder = document.querySelector('.profile-photo'), img = holder && holder.querySelector('img');
+            window.treeSeason = { name: name, img: season ? season.img : 'images/tree.svg', live: season ? season.live : 'images/tree-live.svg' };
+            if (season && img) { holder.setAttribute('data-season', name); img.src = season.img; }
+          })();
+        </script>
+        <script>
           // The leaf pile by the tree's roots, drawn before first paint so it arrives with the tree.
           // js/tree-wind.js loads later and uses this same drawing.
           (function () {
@@ -93,7 +118,9 @@
             window.treePile = { max: MAX, x: X, y: Y, scale: scale, spot: spot, draw: draw };
             var n = 0, holder = document.querySelector('.profile-photo');
             try { n = Math.max(0, Math.min(MAX, parseInt(localStorage.getItem('tree-leaves'), 10) || 0)); } catch (e) {}
-            if (n && holder) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" viewBox="0 0 870 655" aria-hidden="true">' + draw(n, n - 1) + '</svg>');
+            // Only for a tree that has leaves to drop, and in that season's colour.
+            var season = window.treeSeason || { name: 'summer', live: 'images/tree-live.svg' };
+            if (n && holder && season.live) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" data-season="' + season.name + '" viewBox="0 0 870 655" aria-hidden="true">' + draw(n, n - 1) + '</svg>');
           })();
         </script>
       </div>
@@ -122,7 +149,7 @@
   </main>
 	  <script defer src="js/explode-loader.js"></script>
 	  <script defer src="js/human-toggle.js"></script>
-	  <script defer src="js/tree-wind.js?v=5"></script>
+	  <script defer src="js/tree-wind.js?v=7"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
 	  </script>

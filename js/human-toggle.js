@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Store original tree sources
   const treeSources = {
     dark: 'images/tree-outline-white.svg',
-    light: 'images/tree.svg'
+    light: (window.treeSeason && window.treeSeason.img) || 'images/tree.svg' // the season's tree, set inline in the page
   };
 
   const prefetchProfilePhoto = () => {

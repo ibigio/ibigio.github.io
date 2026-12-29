@@ -261,6 +261,17 @@ header {
   }
 }
 
+/* Seasons: what falls and piles up takes the season's colour. */
+.tree-live[data-season="spring"] {
+  --tree-leaf: #f7c5c9;
+  --tree-leaf-back: #efa7b2;
+}
+
+.tree-live[data-season="fall"] {
+  --tree-leaf: #e6a244;
+  --tree-leaf-back: #db8040;
+}
+
 .tree-live .ink { fill: var(--tree-ink); }
 .tree-live .leafy { fill: var(--tree-leaf); }
 .tree-live .bark { fill: var(--tree-bark); }

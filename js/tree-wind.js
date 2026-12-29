@@ -5,7 +5,8 @@
 (() => {
   const holder = document.querySelector('.profile-photo');
   const P = window.treePile; // the pile's drawing, defined inline in the page so it can paint with the tree
-  if (!holder || !P || !window.fetch || !window.DOMParser) return;
+  const season = window.treeSeason || { name: 'summer', live: 'images/tree-live.svg' }; // set inline in the page
+  if (!holder || !P || !season.live || !window.fetch || !window.DOMParser) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -236,6 +237,7 @@
     const parsed = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
     if (!parsed || parsed.nodeName !== 'svg') return;
     svg = document.importNode(parsed, true);
+    svg.setAttribute('data-season', season.name); // style.css colours the leaves and the pile to match
     seat = svg.querySelector('.seat-rigid'); ropes = [...svg.querySelectorAll('.rope')];
     pile = svg.querySelector('.pile'); falling = svg.querySelector('.falling');
     gust = svg.querySelector('.gust'); lines = [...gust.querySelectorAll('.wind')];
@@ -266,7 +268,7 @@
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch('images/tree-live.svg?v=4').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
+  const load = () => fetch(season.live + '?v=7').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();
