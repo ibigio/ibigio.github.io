@@ -332,6 +332,13 @@ header {
 .tree-live .hit { fill: transparent; }
 .tree-live .pile-hit.has { cursor: pointer; }
 
+/* Without colour the veins blur together at this size, so in dark mode the pile is just its outline. */
+@media (prefers-color-scheme: dark) {
+  .tree-live .leaf-shape { stroke-width: 7; }
+  .tree-live .pile .leaf-rib,
+  .tree-pile-first .leaf-rib { display: none; }
+}
+
 .illustration-icon {
   position: absolute;
   right: calc(var(--profile-photo-size) * -1.15);
