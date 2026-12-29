@@ -4,24 +4,21 @@
 // and nothing happens at all for visitors who ask for reduced motion.
 (() => {
   const holder = document.querySelector('.profile-photo');
-  if (!holder || !window.fetch || !window.DOMParser) return;
+  const P = window.treePile; // the pile's drawing, defined inline in the page so it can paint with the tree
+  if (!holder || !P || !window.fetch || !window.DOMParser) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const NS = 'http://www.w3.org/2000/svg';
   const FPS = 8; // drawn in steps, like hand animation
   const SWING_DEG = 8, SEAT_TIP = 0.5, PERIOD = 2.3, DAMPING = 0.1;
-  const GUST_GAP = 1.3, MAX_LEAVES = 12, KEY = 'tree-leaves';
+  const GUST_GAP = 1.3, MAX_LEAVES = P.max, KEY = 'tree-leaves';
   const ROPE_X = [620.6, 717.6], ROPE_Y = 541, ROPE_LEN = 203, SEAT_X = 669, SEAT_Y = 556;
-  const PILE_X = 765, GROUND_Y = 641;
+  const PILE_X = P.x, GROUND_Y = P.y;
   // One leaf, drawn four ways: face on, three-quarter, edge on, curled.
   const LEAF = '<g><path class="leaf-shape" d="M0 -30C20 -18 22 12 0 30C-22 12 -20 -18 0 -30Z"/><path class="leaf-rib" d="M0 -20L0 20"/></g>'
     + '<g><path class="leaf-shape" d="M-4 -30C18 -20 16 14 4 30C-10 14 -14 -14 -4 -30Z"/><path class="leaf-rib" d="M-2 -20C4 -6 4 8 3 20"/></g>'
     + '<g><path class="leaf-shape" d="M-3 -30C9 -12 9 12 3 30C-1 12 -1 -12 -3 -30Z"/></g>'
     + '<g><path class="leaf-shape" d="M-8 -28C14 -24 20 2 6 14C-2 22 -10 26 -14 30C-12 16 -18 -8 -8 -28Z"/><path class="leaf-rib" d="M-6 -19C4 -8 2 8 -9 22"/></g>';
-  // The pile, drawn like the treetop.
-  const MOUND = '<path class="leaf-shape" d="M-86 0C-100 -6 -98 -25 -79 -27C-82 -45 -53 -54 -40 -41C-34 -64 3 -68 11 -47C23 -62 56 -56 53 -37C74 -44 95 -23 82 -8C94 -4 92 2 86 0Z"/>'
-    + '<path class="leaf-rib" d="M-40 -41C-37 -30 -28 -25 -17 -28"/><path class="leaf-rib" d="M11 -47C12 -35 22 -30 33 -33"/><path class="leaf-rib" d="M-79 -27C-70 -22 -62 -22 -56 -26"/>';
-
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
   const unit = (v) => Math.max(0, Math.min(1, v));
   const K = Math.pow(2 * Math.PI / PERIOD, 2), C = 2 * DAMPING * Math.sqrt(K), FORCE = SWING_DEG * Math.sqrt(K) * 2.1;
@@ -34,13 +31,7 @@
 
   // ---- leaves and the pile
 
-  const moundScale = (n) => 0.5 + 0.5 * (Math.min(n, MAX_LEAVES) - 3) / (MAX_LEAVES - 3);
-  // Where the i-th leaf comes to rest: the first two lie on the ground, later ones sit on top of the mound.
-  function spot(i) {
-    if (i < 2) return { x: PILE_X + (i ? 26 : -14), y: 628, rot: 90 + (i ? 12 : -8), flip: i ? -1 : 1 };
-    const m = moundScale(i + 1), j = ((i * 37) % 11) / 5 - 1;
-    return { x: PILE_X + j * 38 * m, y: GROUND_Y - 50 * m + Math.abs(j) * 14 * m, rot: 90 + j * 22, flip: j < 0 ? -1 : 1 };
-  }
+  const moundScale = P.scale, spot = P.spot;
   function makeLeaf(parent) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'leaf'); g.setAttribute('visibility', 'hidden');
@@ -56,23 +47,10 @@
   }
   // Draw the pile for n leaves with the newest (index top) lying on it. `sink` (0..1) draws only a shrunken mound.
   function renderPile(n, top, sink) {
-    pile.replaceChildren();
+    pile.innerHTML = P.draw(n, top, sink);
     const there = n > 0 && sink === undefined;
     pileHit.setAttribute('class', there ? 'hit pile-hit has' : 'hit pile-hit');
     pileHit.setAttribute('pointer-events', there ? 'all' : 'none');
-    if (n <= 0 || sink === 0) return;
-    if (n > 2) {
-      const m = moundScale(n) * (sink === undefined ? 1 : sink), mound = document.createElementNS(NS, 'g');
-      mound.setAttribute('transform', 'translate(' + PILE_X + ' ' + GROUND_Y + ') scale(' + m.toFixed(3) + ')');
-      mound.innerHTML = MOUND;
-      for (let i = 0; i < mound.children.length; i++) mound.children[i].style.strokeWidth = ((i ? 5 : 8) / m).toFixed(1);
-      pile.appendChild(mound);
-    }
-    if (sink !== undefined) return;
-    for (let i = n > 2 ? top : 0; i <= (n > 2 ? top : n - 1); i++) {
-      const at = spot(i);
-      setLeaf(makeLeaf(pile), at.x, at.y, at.rot, 1, at.flip, false, 1);
-    }
   }
 
   // ---- the swing: the seat keeps its shape, moves along the arc and tips half as far as the ropes lean
@@ -242,7 +220,11 @@
   function mount() {
     const img = holder.querySelector('img');
     const tree = !!img && /tree/.test(img.getAttribute('src') || '');
-    if (tree && !holder.contains(svg)) holder.appendChild(svg);
+    if (tree && !holder.contains(svg)) {
+      const first = holder.querySelector('.tree-pile-first'); // the pile drawn at first paint; the live tree has its own
+      if (first) first.remove();
+      holder.appendChild(svg);
+    }
     holder.classList.toggle('tree-on', tree);
     if (tree && (queued || gusts.length || leaves.length || flyers.length || clearing || angle)) wake();
   }

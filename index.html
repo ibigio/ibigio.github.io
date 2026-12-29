@@ -58,6 +58,44 @@
           <source srcset="images/tree-outline-white.svg" media="(prefers-color-scheme: dark)">
           <img src="images/tree.svg" alt="Tree">
         </picture>
+        <script>
+          // The leaf pile by the tree's roots, drawn before first paint so it arrives with the tree.
+          // js/tree-wind.js loads later and uses this same drawing.
+          (function () {
+            var MAX = 12, X = 765, Y = 641;
+            var LEAF = '<path class="leaf-shape" d="M-4 -30C18 -20 16 14 4 30C-10 14 -14 -14 -4 -30Z"/><path class="leaf-rib" d="M-2 -20C4 -6 4 8 3 20"/>';
+            var RIBS = ['M-40 -41C-37 -30 -28 -25 -17 -28', 'M11 -47C12 -35 22 -30 33 -33', 'M-79 -27C-70 -22 -62 -22 -56 -26'];
+            function scale(n) { return 0.5 + 0.5 * (Math.min(n, MAX) - 3) / (MAX - 3); }
+            // Where the i-th leaf rests: the first two on the ground, later ones on top of the mound.
+            function spot(i) {
+              if (i < 2) return { x: X + (i ? 26 : -14), y: 628, rot: 90 + (i ? 12 : -8), flip: i ? -1 : 1 };
+              var m = scale(i + 1), j = ((i * 37) % 11) / 5 - 1;
+              return { x: X + j * 38 * m, y: Y - 50 * m + Math.abs(j) * 14 * m, rot: 90 + j * 22, flip: j < 0 ? -1 : 1 };
+            }
+            // n leaves, the newest (index top) lying on the mound. sink (0 to 1) draws only a shrunken mound.
+            function draw(n, top, sink) {
+              var out = '', i, s, m;
+              if (n <= 0 || sink === 0) return out;
+              if (n > 2) {
+                m = scale(n) * (sink === undefined ? 1 : sink);
+                out += '<g transform="translate(' + X + ' ' + Y + ') scale(' + m.toFixed(3) + ')">'
+                  + '<path class="leaf-shape" style="stroke-width:' + (8 / m).toFixed(1) + '" d="M-86 0C-100 -6 -98 -25 -79 -27C-82 -45 -53 -54 -40 -41C-34 -64 3 -68 11 -47C23 -62 56 -56 53 -37C74 -44 95 -23 82 -8C94 -4 92 2 86 0Z"/>';
+                for (i = 0; i < RIBS.length; i++) out += '<path class="leaf-rib" style="stroke-width:' + (5 / m).toFixed(1) + '" d="' + RIBS[i] + '"/>';
+                out += '</g>';
+              }
+              if (sink !== undefined) return out;
+              for (i = n > 2 ? top : 0; i <= (n > 2 ? top : n - 1); i++) {
+                s = spot(i);
+                out += '<g class="leaf" transform="translate(' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ') rotate(' + s.rot.toFixed(0) + ') scale(' + s.flip + ' 1)">' + LEAF + '</g>';
+              }
+              return out;
+            }
+            window.treePile = { max: MAX, x: X, y: Y, scale: scale, spot: spot, draw: draw };
+            var n = 0, holder = document.querySelector('.profile-photo');
+            try { n = Math.max(0, Math.min(MAX, parseInt(localStorage.getItem('tree-leaves'), 10) || 0)); } catch (e) {}
+            if (n && holder) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" viewBox="0 0 870 655" aria-hidden="true">' + draw(n, n - 1) + '</svg>');
+          })();
+        </script>
       </div>
     </header>
 

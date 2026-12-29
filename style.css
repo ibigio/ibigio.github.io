@@ -245,6 +245,8 @@ header {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  /* Tapping the tree again and again must not double-tap zoom the page. Scrolling and pinch still work. */
+  touch-action: manipulation;
 }
 
 /* Dark mode is the outline tree: white lines, shapes filled with the page colour. */
