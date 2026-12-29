@@ -225,11 +225,9 @@
   function mount() {
     const img = holder.querySelector('img');
     const tree = !!img && /tree/.test(img.getAttribute('src') || '');
-    if (tree && !holder.contains(svg)) {
-      const first = holder.querySelector('.tree-pile-first'); // the pile drawn at first paint; the live tree has its own
-      if (first) first.remove();
-      holder.appendChild(svg);
-    }
+    // The pile drawn at first paint is only a stand-in; the live tree draws its own.
+    holder.querySelectorAll('.tree-pile-first').forEach((first) => first.remove());
+    if (tree && !holder.contains(svg)) holder.appendChild(svg);
     holder.classList.toggle('tree-on', tree);
     if (tree && (queued || gusts.length || leaves.length || flyers.length || clearing || angle)) wake();
   }
@@ -261,7 +259,7 @@
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch('images/tree-live.svg').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
+  const load = () => fetch('images/tree-live.svg?v=4').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();
