@@ -354,9 +354,10 @@ li i {
     display: none;
   }
 
-  /* Same color as the text; same size as the date on a post page. */
+  /* Same color and size as the date on a post page. */
   .posts li i {
     display: block;
+    color: var(--muted);
     font-size: 0.9rem;
   }
 
