@@ -161,7 +161,7 @@ Back in 2019 Lyft Bikes (BayWheels) used to be called [Ford GoBikes](https://aut
 
 <img src="/images/blog/lyft-bikes/ford-gobikes.webp" alt="Two screenshots of the Ford GoBike app, showing maps of San Francisco dotted with bike stations." width="1024" height="910" loading="lazy" style="border-radius: 8px">
 
-My goal was to make sure nobody would take a bike while I was on-route to the station, so what if I just kept manually generating codes until I arrived? Maybe that might block others from doing so. So I tried it. No luck. Generating a code didn't block others, and that was the only way to unlock bikes. Welp, nothing left to try...
+My goal was to make sure nobody would take a bike while I was en route to the station, so what if I just kept manually generating codes until I arrived? Maybe that might block others from doing so. So I tried it. No luck. Generating a code didn't block others, and that was the only way to unlock bikes. Welp, nothing left to try...
 
 ...until the next day when Lyft, who had apparently just [acquired](https://www.lyft.com/blog/posts/lyft-to-acquire-us-bikeshare-leader) Ford GoBikes, [rebranded](https://www.lyft.com/blog/posts/introducing-bay-wheels-new-bikes-and-a-new-name) it to BayWheels, and changed the whole unlock mechanism. All hail Lyft.
 
@@ -331,7 +331,7 @@ I benchmarked this against [Postman's API](https://www.postman.com/) (meant for 
 
 I'm just a student, please don't call the cops.
 
-Sincerely,</br>
+Sincerely,<br>
 Ilan
 </div>
 
@@ -349,7 +349,7 @@ I'm about to run `python unlock_script.py` when a thought occurs to me: Is there
 
 `You are too far from this station.`
 
-Then another. They start to trickle in, slowly at first, then suddenly flood my terminal. Ok, that's a good sign. I'm not actively unlocking the whole city. Then, another second or so pass by, until...
+Then another. They start to trickle in, slowly at first, then suddenly flood my terminal. Ok, that's a good sign. I'm not actively unlocking the whole city. Then, another second or so passes by, until...
 
 ```
 Bike 12539 unlocked

@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reverse engineering Lyft bikes for fun (and
 profit?) - Ilan Bigio</title>
-  <link rel="canonical" href="https://ilanbigio.com/blog/lyft-bikes.html">
+  <link rel="canonical" href="https://ilanbigio.com/blog/lyft-bikes">
   <meta name="description" content="How I spent a month reverse engineering Lyft's private API, bypassing SSL encryption, chasing loose bikes across the city, and somehow making a profit.">
   <meta property="og:description" content="How I spent a month reverse engineering Lyft's private API, bypassing SSL encryption, chasing loose bikes across the city, and somehow making a profit.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Ilan Bigio">
-  <meta property="og:url" content="https://ilanbigio.com/blog/lyft-bikes.html">
+  <meta property="og:url" content="https://ilanbigio.com/blog/lyft-bikes">
   <meta property="og:title" content="Reverse engineering Lyft bikes for fun (and profit?)">
   <meta property="og:image" content="https://ilanbigio.com/images/blog/lyft-bikes/og.png">
   <meta property="og:image:width" content="1200">
@@ -209,11 +209,11 @@ generate a temporary code for a specific station on your app, then punch
 it into that station which would release a random bike.</p>
 <img src="/images/blog/lyft-bikes/ford-gobikes.webp" alt="Two screenshots of the Ford GoBike app, showing maps of San Francisco dotted with bike stations." width="1024" height="910" loading="lazy" style="border-radius: 8px">
 
-<p>My goal was to make sure nobody would take a bike while I was
-on-route to the station, so what if I just kept manually generating
-codes until I arrived? Maybe that might block others from doing so. So I
-tried it. No luck. Generating a code didn't block others, and that was
-the only way to unlock bikes. Welp, nothing left to try...</p>
+<p>My goal was to make sure nobody would take a bike while I was en
+route to the station, so what if I just kept manually generating codes
+until I arrived? Maybe that might block others from doing so. So I tried
+it. No luck. Generating a code didn't block others, and that was the
+only way to unlock bikes. Welp, nothing left to try...</p>
 <p>...until the next day when Lyft, who had apparently just <a
 href="https://www.lyft.com/blog/posts/lyft-to-acquire-us-bikeshare-leader">acquired</a>
 Ford GoBikes, <a
@@ -438,7 +438,7 @@ attack</a>...</p>
 
 <p>...which it's not. Let me know if this is an issue and I'll stop.</p>
 <p>I'm just a student, please don't call the cops.</p>
-<p>Sincerely,</br> Ilan</p>
+<p>Sincerely,<br> Ilan</p>
 </div>
 
 <p>Aaaand sent<a href="#fn7" class="footnote-ref" id="fnref7"
@@ -458,7 +458,7 @@ id="fnref8" role="doc-noteref"><sup>8</sup></a></p>
 <p><code>You are too far from this station.</code></p>
 <p>Then another. They start to trickle in, slowly at first, then
 suddenly flood my terminal. Ok, that's a good sign. I'm not actively
-unlocking the whole city. Then, another second or so pass by,
+unlocking the whole city. Then, another second or so passes by,
 until...</p>
 <pre><code>Bike 12539 unlocked</code></pre>
 <img src="/images/blog/lyft-bikes/jonah-hill-excited.webp" alt="Jonah Hill screaming in excitement" width="401" height="313" loading="lazy">

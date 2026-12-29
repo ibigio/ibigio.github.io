@@ -39,7 +39,7 @@ for md in sorted(Path("blog-md").glob("*.md")):
     first_para = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", first_para)  # [text](url) -> text
     first_para = re.sub(r"[*_`]", "", " ".join(first_para.split()))
     date = datetime.strptime(meta["published"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
-    url = f"{SITE}/blog/{meta.get('slug', md.stem)}.html"
+    url = f"{SITE}/blog/{meta.get('slug', md.stem)}"
     items.append((date, f"""    <item>
       <title>{html.escape(meta['title'])}</title>
       <link>{url}</link>
