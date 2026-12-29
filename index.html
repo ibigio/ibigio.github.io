@@ -65,12 +65,12 @@
             // Each seasonal image turns to white line by itself in dark mode, so one file serves both themes.
             var SEASONS = {
               summer: { img: 'images/tree.svg', dark: 'images/tree-outline-white.svg', live: 'images/tree-live.svg' },
-              spring: { from: [3, 20], to: [4, 10], img: 'images/tree-spring.svg?v=9', live: 'images/tree-live-spring.svg' },
-              fall: { from: [10, 20], to: [11, 15], img: 'images/tree-fall.svg?v=9', live: 'images/tree-live-fall.svg' },
-              winter: { from: [12, 15], to: [1, 5], img: 'images/tree-winter.svg?v=9', live: 'images/tree-live-winter.svg' }
+              spring: { from: [3, 20], to: [4, 10], img: 'images/tree-spring.svg?v=10', live: 'images/tree-live-spring.svg' },
+              fall: { from: [10, 20], to: [11, 15], img: 'images/tree-fall.svg?v=10', live: 'images/tree-live-fall.svg' },
+              winter: { from: [12, 15], to: [1, 5], img: 'images/tree-winter.svg?v=10', live: 'images/tree-live-winter.svg' }
             };
-            // The seasonal drawings are still drafts. Until this is true they show only through ?season=.
-            var SCHEDULE_ON = false;
+            // Set to false to show the green tree all year; ?season= still previews the others.
+            var SCHEDULE_ON = true;
             var name = 'summer', asked = /[?&]season=(spring|summer|fall|winter)\b/.exec(location.search);
             var now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate(), k, a, b;
             if (asked) name = asked[1];
@@ -150,7 +150,7 @@
   </main>
 	  <script defer src="js/explode-loader.js"></script>
 	  <script defer src="js/human-toggle.js"></script>
-	  <script defer src="js/tree-wind.js?v=9"></script>
+	  <script defer src="js/tree-wind.js?v=10"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
 	  </script>
