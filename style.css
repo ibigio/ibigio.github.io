@@ -220,6 +220,58 @@ header {
   object-fit: cover;
 }
 
+/* The live tree: js/tree-wind.js lays images/tree-live.svg over the tree image so the
+   swing can sway and leaves can fall. The image stays underneath, hidden, to keep its box. */
+.profile-photo.tree-on {
+  overflow: visible;
+}
+
+.profile-photo.tree-on > img {
+  visibility: hidden;
+}
+
+.tree-live {
+  --tree-ink: #000;
+  --tree-leaf: #6e906d;
+  --tree-leaf-back: #587a5b;
+  --tree-bark: #877267;
+  --tree-seat: #ddd46a;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Dark mode is the outline tree: white lines, shapes filled with the page colour. */
+@media (prefers-color-scheme: dark) {
+  .tree-live {
+    --tree-ink: #fff;
+    --tree-leaf: var(--bg);
+    --tree-leaf-back: var(--bg);
+    --tree-bark: var(--bg);
+    --tree-seat: var(--bg);
+  }
+}
+
+.tree-live .ink { fill: var(--tree-ink); }
+.tree-live .leafy { fill: var(--tree-leaf); }
+.tree-live .bark { fill: var(--tree-bark); }
+.tree-live .seat { fill: var(--tree-seat); }
+.tree-live .rope { fill: none; stroke: var(--tree-ink); stroke-width: 9.5; }
+.tree-live .rope + .rope { stroke-width: 8.3; }
+.tree-live .wind { fill: none; stroke: var(--tree-ink); stroke-width: 9.5; stroke-linecap: round; stroke-linejoin: round; }
+.tree-live .leaf-shape { fill: var(--tree-leaf); stroke: var(--tree-ink); stroke-width: 8; stroke-linejoin: round; }
+.tree-live .leaf.back .leaf-shape { fill: var(--tree-leaf-back); }
+.tree-live .leaf.back .leaf-rib { visibility: hidden; }
+.tree-live .leaf-rib { fill: none; stroke: var(--tree-ink); stroke-width: 5; stroke-linecap: round; }
+.tree-live .hit { fill: transparent; }
+.tree-live .pile-hit.has { cursor: pointer; }
+
 .illustration-icon {
   position: absolute;
   right: calc(var(--profile-photo-size) * -1.15);
