@@ -33,9 +33,16 @@
   // ---- leaves and the pile
 
   const moundScale = P.scale, spot = P.spot;
+  // A season can give its leaves several colours (data-leaves on its drawing); each leaf picks one.
+  let palette = [];
+  const darker = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.86).toString(16).padStart(2, '0')).join('');
   function makeLeaf(parent) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'leaf'); g.setAttribute('visibility', 'hidden');
+    if (palette.length) {
+      const colour = palette[Math.floor(Math.random() * palette.length)];
+      g.style.setProperty('--tree-leaf', colour); g.style.setProperty('--tree-leaf-back', darker(colour));
+    }
     g.innerHTML = LEAF;
     parent.appendChild(g);
     return g;
@@ -238,6 +245,7 @@
     if (!parsed || parsed.nodeName !== 'svg') return;
     svg = document.importNode(parsed, true);
     svg.setAttribute('data-season', season.name); // style.css colours the leaves and the pile to match
+    palette = (svg.getAttribute('data-leaves') || '').split(',').filter((c) => /^#[0-9a-f]{6}$/i.test(c));
     seat = svg.querySelector('.seat-rigid'); ropes = [...svg.querySelectorAll('.rope')];
     pile = svg.querySelector('.pile'); falling = svg.querySelector('.falling');
     gust = svg.querySelector('.gust'); lines = [...gust.querySelectorAll('.wind')];
@@ -268,7 +276,7 @@
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch(season.live + '?v=7').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
+  const load = () => fetch(season.live + '?v=9').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();

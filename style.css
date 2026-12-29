@@ -250,16 +250,9 @@ header {
   touch-action: manipulation;
 }
 
-/* Dark mode is the outline tree: white lines, shapes filled with the page colour. */
-@media (prefers-color-scheme: dark) {
-  .tree-live {
-    --tree-ink: #fff;
-    --tree-leaf: var(--bg);
-    --tree-leaf-back: var(--bg);
-    --tree-bark: var(--bg);
-    --tree-seat: var(--bg);
-  }
-}
+.tree-live .ink { fill: var(--tree-ink); }
+.tree-live .leafy { fill: var(--tree-leaf); }
+.tree-live .snow { fill: #fbfcfc; }
 
 /* Seasons: what falls and piles up takes the season's colour. */
 .tree-live[data-season="spring"] {
@@ -272,8 +265,42 @@ header {
   --tree-leaf-back: #db8040;
 }
 
-.tree-live .ink { fill: var(--tree-ink); }
-.tree-live .leafy { fill: var(--tree-leaf); }
+/* Dark mode is the outline tree in every season: white lines, shapes filled with the page colour. */
+@media (prefers-color-scheme: dark) {
+  .tree-live,
+  .tree-live[data-season] {
+    --tree-ink: #fff;
+    --tree-leaf: var(--bg);
+    --tree-leaf-back: var(--bg);
+    --tree-bark: var(--bg);
+    --tree-seat: var(--bg);
+  }
+
+  .tree-live .season-fill,
+  .tree-live .season-detail path[fill] { fill: var(--bg); }
+  .tree-live .season-detail [stroke] { stroke: var(--tree-ink); }
+  .tree-live .season-detail circle { fill: var(--tree-ink); }
+}
+
+/* Winter drops snow: white in both themes, and no vein down the middle. */
+.tree-live[data-season="winter"] {
+  --tree-leaf: #fbfcfc;
+  --tree-leaf-back: #e3e8e8;
+}
+
+.tree-live[data-season="winter"] .leaf .leaf-rib { visibility: hidden; }
+
+/* The winter drawing is wider than the others (its branches reach further). Its still image gets a
+   box wider by the same ratio, centred, so the tree is drawn at exactly the same size and on the
+   same ground line. Only the tree image: the photo keeps the normal box. */
+.profile-photo[data-season="winter"] { overflow: visible; }
+
+.profile-photo[data-season="winter"] > img[src*="tree-winter"] {
+  width: calc(var(--profile-photo-size) * 1030 / 870);
+  max-width: none;
+  margin-left: calc(var(--profile-photo-size) * -80 / 870);
+}
+
 .tree-live .bark { fill: var(--tree-bark); }
 .tree-live .seat { fill: var(--tree-seat); }
 .tree-live .rope { fill: none; stroke: var(--tree-ink); stroke-width: 9.5; }

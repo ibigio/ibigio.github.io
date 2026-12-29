@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Tree seasons preview</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #faf9f7; --text: #1c1a18; --muted: #66605b; --rule: #e4e0da; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #111; --text: #ddd; --muted: #888; --rule: #2b2927; } }
+    body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 1560px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p { margin: 0 0 20px; color: var(--muted); max-width: 62ch; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    h2 { font-size: 15px; margin: 0 0 8px; }
+    iframe { width: 100%; height: 470px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tree seasons preview</h1>
+    <p>Each frame is the real homepage with one season forced on. Hover or tap a tree for a gust, and tap its pile to clear it. Light or dark follows your device.</p>
+    <div class="grid">
+      <section><h2>Summer</h2><iframe src="index.html?season=summer" title="Homepage in summer"></iframe></section>
+      <section><h2>Spring</h2><iframe src="index.html?season=spring" title="Homepage in spring"></iframe></section>
+      <section><h2>Fall</h2><iframe src="index.html?season=fall" title="Homepage in fall"></iframe></section>
+      <section><h2>Winter</h2><iframe src="index.html?season=winter" title="Homepage in winter"></iframe></section>
+    </div>
+  </main>
+</body>
+</html>

@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Store original tree sources
   const treeSources = {
-    dark: 'images/tree-outline-white.svg',
+    dark: (window.treeSeason && window.treeSeason.dark) || 'images/tree-outline-white.svg',
     light: (window.treeSeason && window.treeSeason.img) || 'images/tree.svg' // the season's tree, set inline in the page
   };
 
