@@ -409,10 +409,10 @@ li i {
     display: none;
   }
 
-  /* Same color and size as the date on a post page. */
+  /* Text colour, like the date on desktop; the smaller size alone sets it apart. */
   .posts li i {
     display: block;
-    color: var(--muted);
+    color: var(--text);
     font-size: 0.9rem;
   }
 
