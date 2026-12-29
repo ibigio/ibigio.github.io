@@ -307,6 +307,12 @@ li i {
   color: var(--muted);
 }
 
+/* A section that is a short paragraph instead of a list. */
+.blurb {
+  max-width: 560px;
+  text-wrap: pretty;
+}
+
 @media (max-width: 1000px) {
   body {
     overflow-x: hidden;
@@ -331,6 +337,27 @@ li i {
 
   .bio {
     max-width: 100%;
+  }
+
+  /* On a phone both sentences wrap, so let them run on as one paragraph. */
+  .bio-now {
+    display: inline;
+  }
+
+  .blurb {
+    max-width: 100%;
+  }
+
+  /* Post rows: title, then the date on its own quiet line, so a wrapped
+     title doesn't change color mid-line. */
+  .posts .sep {
+    display: none;
+  }
+
+  /* Same color as the text; same size as the date on a post page. */
+  .posts li i {
+    display: block;
+    font-size: 0.9rem;
   }
 
   header nav {
