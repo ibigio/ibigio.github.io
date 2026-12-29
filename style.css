@@ -265,6 +265,12 @@ header {
   --tree-leaf-back: #db8040;
 }
 
+/* Winter: the last dry leaves. */
+.tree-live[data-season="winter"] {
+  --tree-leaf: #a9805a;
+  --tree-leaf-back: #8a6442;
+}
+
 /* Dark mode is the outline tree in every season: white lines, shapes filled with the page colour. */
 @media (prefers-color-scheme: dark) {
   .tree-live,
@@ -281,14 +287,6 @@ header {
   .tree-live .season-detail [stroke] { stroke: var(--tree-ink); }
   .tree-live .season-detail circle { fill: var(--tree-ink); }
 }
-
-/* Winter drops snow: white in both themes, and no vein down the middle. */
-.tree-live[data-season="winter"] {
-  --tree-leaf: #fbfcfc;
-  --tree-leaf-back: #e3e8e8;
-}
-
-.tree-live[data-season="winter"] .leaf .leaf-rib { visibility: hidden; }
 
 /* The winter drawing is wider than the others (its branches reach further). Its still image gets a
    box wider by the same ratio, centred, so the tree is drawn at exactly the same size and on the
