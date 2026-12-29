@@ -224,6 +224,7 @@ header {
    swing can sway and leaves can fall. The image stays underneath, hidden, to keep its box. */
 .profile-photo.tree-on {
   overflow: visible;
+  touch-action: manipulation;
 }
 
 .profile-photo.tree-on > img {

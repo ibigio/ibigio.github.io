@@ -250,8 +250,15 @@
     // A mouse sends a gust by moving onto the tree; a finger by tapping it. Tapping the pile clears it.
     svg.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') request(); });
     svg.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'mouse') request(); });
-    pileHit.addEventListener('pointerdown', (event) => event.stopPropagation());
-    pileHit.addEventListener('click', sweep);
+    pileHit.addEventListener('pointerdown', (event) => { event.stopPropagation(); sweep(); });
+    // Quick repeated taps must not double-tap zoom the page. CSS asks for this too (touch-action);
+    // cancelling the second tap's default covers browsers that zoom anyway.
+    let lastTouch = 0;
+    svg.addEventListener('touchend', (event) => {
+      const now = Date.now();
+      if (now - lastTouch < 450 && event.cancelable) event.preventDefault();
+      lastTouch = now;
+    }, { passive: false });
 
     mount();
     new MutationObserver(mount).observe(holder, { childList: true });
