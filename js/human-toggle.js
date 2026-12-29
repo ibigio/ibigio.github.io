@@ -30,9 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
     { once: true }
   );
 
-  humanToggle.addEventListener('click', (e) => {
-    e.preventDefault();
+  humanToggle.addEventListener('click', () => {
     isShowingPhoto = !isShowingPhoto;
+    humanToggle.setAttribute('aria-pressed', String(isShowingPhoto));
 
     if (isShowingPhoto) {
       // Show photo

@@ -81,6 +81,27 @@ a:hover {
   color: var(--link-hover);
 }
 
+/* "human" on the homepage: a button, because it swaps the picture, that looks exactly like a link. */
+.human-toggle {
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  color: var(--link);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.human-toggle:hover {
+  color: var(--link-hover);
+}
+
+/* Keeps the full stop on the same line as the button before it. */
+.nowrap {
+  white-space: nowrap;
+}
+
 /* Word explosion */
 .explode-word.explode-ready {
   cursor: pointer;

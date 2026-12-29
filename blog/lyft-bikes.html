@@ -7,6 +7,17 @@
   <title>Reverse engineering Lyft bikes for fun (and
 profit?) - Ilan Bigio</title>
   <link rel="canonical" href="https://ilanbigio.com/blog/lyft-bikes.html">
+  <meta name="description" content="How I spent a month reverse engineering Lyft's private API, bypassing SSL encryption, chasing loose bikes across the city, and somehow making a profit.">
+  <meta property="og:description" content="How I spent a month reverse engineering Lyft's private API, bypassing SSL encryption, chasing loose bikes across the city, and somehow making a profit.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ilan Bigio">
+  <meta property="og:url" content="https://ilanbigio.com/blog/lyft-bikes.html">
+  <meta property="og:title" content="Reverse engineering Lyft bikes for fun (and profit?)">
+  <meta property="og:image" content="https://ilanbigio.com/images/blog/lyft-bikes/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-01-22">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -68,33 +79,33 @@ Traffic</h2>
 <p>I used Charles Proxy to capture outgoing requests from the Lyft app
 on my iPhone.</p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/charles-proxy-routing-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/charles-proxy-routing-black.png" alt="Normal SSL handshake" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/charles-proxy-routing-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/charles-proxy-routing-black.webp" alt="Diagram: the Lyft app on my phone talks to Charles Proxy on my laptop, which talks to the Lyft API at lyft.com." width="1440" height="439" loading="lazy" class="img-inset">
 </picture>
 
 <p>Charles supports <code>SSL Proxying</code>, which injects its own
 ephemeral certificates during SSL handshake, making sure requests from
 both sides are being signed with keys it controls. <picture>
-<source srcset="/images/blog/lyft-bikes/normal-handshake-white.png" media="(prefers-color-scheme: dark)">
-<img src="/images/blog/lyft-bikes/normal-handshake-black.png" alt="Reading decrypted traffic in Charles" class="img-inset">
+<source srcset="/images/blog/lyft-bikes/normal-handshake-white.webp" media="(prefers-color-scheme: dark)">
+<img src="/images/blog/lyft-bikes/normal-handshake-black.webp" alt="Diagram of a normal SSL handshake: the phone says hello, and the Lyft API sends back its public key while keeping its private key." width="1440" height="644" loading="lazy" class="img-inset">
 </picture></p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/intercepted-handshake-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/intercepted-handshake-black.png" alt="Intercepted SSL handshake via Charles" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/intercepted-handshake-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/intercepted-handshake-black.webp" alt="Diagram of an intercepted SSL handshake: Charles Proxy sits in the middle, keeps Lyft's public key, and sends the phone its own public key instead. The phone thinks it is Lyft's." width="1440" height="797" loading="lazy" class="img-inset">
 </picture>
 
 <p>This allows us to decrypt, read, and re-encrypt traffic in
 transit.</p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/reading-encrypted-traffic-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/reading-encrypted-traffic-black.png" alt="Reading decrypted traffic in Charles" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/reading-encrypted-traffic-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/reading-encrypted-traffic-black.webp" alt="Diagram of reading encrypted traffic: the phone encrypts a message with Charles's key, and Charles Proxy decrypts it, reads it, then re-encrypts it with Lyft's key for the Lyft API." width="1440" height="770" loading="lazy" class="img-inset">
 </picture>
 
 <p>The ephemeral certificates are signed by a Charles Certificate
 Authority, which needs to be installed on your phone so Charles's
 certificates are not rejected. SSL traffic content is then viewable.</p>
-<p><img src="/images/blog/lyft-bikes/api-routes.png"
-alt="api-routes.png" /></p>
+<img src="/images/blog/lyft-bikes/api-routes.webp" alt="Charles Proxy window with sensitive details blurred: a list of captured API routes on the left, and the contents of the selected POST request on the right." width="1440" height="999" loading="lazy">
+
 <h2 id="replaying-modified-unlock-request">Replaying Modified Unlock
 Request</h2>
 <p>From the Charles captures, we see the unlock request uses a
@@ -196,7 +207,7 @@ href="https://automotive.lulop.com/en_EN/post/show/131501/ford-gobike-launching-
 GoBikes</a>, and used to be unlocked on a per-station basis. You'd
 generate a temporary code for a specific station on your app, then punch
 it into that station which would release a random bike.</p>
-<img src="/images/blog/lyft-bikes/ford-gobikes.webp" alt="Ford GoBikes" style="border-radius: 8px">
+<img src="/images/blog/lyft-bikes/ford-gobikes.webp" alt="Two screenshots of the Ford GoBike app, showing maps of San Francisco dotted with bike stations." width="1024" height="910" loading="lazy" style="border-radius: 8px">
 
 <p>My goal was to make sure nobody would take a bike while I was
 on-route to the station, so what if I just kept manually generating
@@ -244,8 +255,8 @@ running <code>ipconfig getifaddr en0</code></li>
 <li><code>8888</code> is the port Charles Proxy is running on</li>
 </ul>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/charles-proxy-routing-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/charles-proxy-routing-black.png" alt="Normal SSL handshake" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/charles-proxy-routing-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/charles-proxy-routing-black.webp" alt="Diagram: the Lyft app on my phone talks to Charles Proxy on my laptop, which talks to the Lyft API at lyft.com." width="1440" height="439" loading="lazy" class="img-inset">
 </picture>
 
 <p>Now my traffic was being forwarded to Charles Proxy and huzzah! I
@@ -263,8 +274,8 @@ websites do this, and you can find the public key on a website's <a
 href="https://www.cloudflare.com/learning/ssl/what-is-an-ssl-certificate/">SSL
 certificate</a>.</p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/ssl-cert-dark.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/ssl-cert-light.png" alt="SSL Certificate" class="ssl-cert">
+  <source srcset="/images/blog/lyft-bikes/ssl-cert-dark.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/ssl-cert-light.webp" alt="Browser site-info popup for google.com, with a padlock and the words &quot;Connection is secure&quot;." width="666" height="304" loading="lazy" class="ssl-cert">
 </picture>
 
 <p>In theory, this means my traffic can't be decrypted once it leaves my
@@ -273,13 +284,13 @@ phone, even by me. However, Charles has a workaround: by enabling
 <code>lyft.com</code> SSL certificate from making it back to your phone,
 and instead sends a new one it generates on the fly.</p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/normal-handshake-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/normal-handshake-black.png" alt="Normal SSL handshake" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/normal-handshake-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/normal-handshake-black.webp" alt="Diagram of a normal SSL handshake: the phone says hello, and the Lyft API sends back its public key while keeping its private key." width="1440" height="644" loading="lazy" class="img-inset">
 </picture>
 
 <picture>
-  <source srcset="/images/blog/lyft-bikes/intercepted-handshake-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/intercepted-handshake-black.png" alt="Intercepted SSL handshake via Charles" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/intercepted-handshake-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/intercepted-handshake-black.webp" alt="Diagram of an intercepted SSL handshake: Charles Proxy sits in the middle, keeps Lyft's public key, and sends the phone its own public key instead. The phone thinks it is Lyft's." width="1440" height="797" loading="lazy" class="img-inset">
 </picture>
 
 <p>This means your phone is now encrypting <code>lyft.com</code> traffic
@@ -287,8 +298,8 @@ with Charles's public key, so Charles can decrypt it, save it, then
 re-encrypt it with the <em>real</em> <code>lyft.com</code> cert and
 forward it along.</p>
 <picture>
-  <source srcset="/images/blog/lyft-bikes/reading-encrypted-traffic-white.png" media="(prefers-color-scheme: dark)">
-  <img src="/images/blog/lyft-bikes/reading-encrypted-traffic-black.png" alt="Reading decrypted traffic in Charles" class="img-inset">
+  <source srcset="/images/blog/lyft-bikes/reading-encrypted-traffic-white.webp" media="(prefers-color-scheme: dark)">
+  <img src="/images/blog/lyft-bikes/reading-encrypted-traffic-black.webp" alt="Diagram of reading encrypted traffic: the phone encrypts a message with Charles's key, and Charles Proxy decrypts it, reads it, then re-encrypts it with Lyft's key for the Lyft API." width="1440" height="770" loading="lazy" class="img-inset">
 </picture>
 
 <p>But there's a catch – if anyone between you and Lyft can do this
@@ -308,8 +319,8 @@ class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
 <p>Right. Well, I used <code>12345</code> as the bike ID, so that's
 expected. Charles managed to capture some traffic anyway. Let's see if
 we can find the unlock request.</p>
-<p><img src="/images/blog/lyft-bikes/api-routes.png"
-alt="api-routes.png" /></p>
+<img src="/images/blog/lyft-bikes/api-routes.webp" alt="Charles Proxy window with sensitive details blurred: a list of captured API routes on the left, and the contents of the selected POST request on the right." width="1440" height="999" loading="lazy">
+
 <p>So many requests and API routes! I see one endpoint called
 <code>rent</code>, which I bet is the unlock request. Let’s look at the
 contents.</p>
@@ -450,8 +461,8 @@ suddenly flood my terminal. Ok, that's a good sign. I'm not actively
 unlocking the whole city. Then, another second or so pass by,
 until...</p>
 <pre><code>Bike 12539 unlocked</code></pre>
-<p><img src="/images/blog/lyft-bikes/jonah-hill-excited.gif"
-alt="Jonah Hill screaming in excitement" /></p>
+<img src="/images/blog/lyft-bikes/jonah-hill-excited.webp" alt="Jonah Hill screaming in excitement" width="401" height="313" loading="lazy">
+
 <p>Hellllll yeah! Oh my freaking god it worked! It actually wor–</p>
 <pre><code>Bike 17322 unlocked
 Done.</code></pre>
