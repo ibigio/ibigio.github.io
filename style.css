@@ -309,25 +309,17 @@ header {
   .tree-live .season-detail circle { fill: var(--tree-ink); }
 }
 
-/* The winter drawing is wider than the others (its branches reach further). Its still image gets a
-   box wider by the same ratio, centred, so the tree is drawn at exactly the same size and on the
-   same ground line. Only the tree image: the photo keeps the normal box. */
-.profile-photo[data-season="winter"] { overflow: visible; }
-
-.profile-photo[data-season="winter"] > img[src*="tree-winter"] {
-  width: calc(var(--profile-photo-size) * 1030 / 870);
-  max-width: none;
-  margin-left: calc(var(--profile-photo-size) * -80 / 870);
-}
-
-/* The spring drawing is wider and a little taller, for the same reason. */
+/* The winter and spring drawings reach further than the others. Their still images share one larger
+   frame, sized and shifted so the trunk is drawn exactly where the other trees have it. Only the
+   tree image: the photo keeps the normal box. */
+.profile-photo[data-season="winter"],
 .profile-photo[data-season="spring"] { overflow: visible; }
 
+.profile-photo[data-season="winter"] > img[src*="tree-winter"],
 .profile-photo[data-season="spring"] > img[src*="tree-spring"] {
   width: calc(var(--profile-photo-size) * 1090 / 870);
   max-width: none;
-  margin-left: calc(var(--profile-photo-size) * -110 / 870);
-  transform: translateY(calc(var(--profile-photo-size) * -7.5 / 870));
+  transform: translate(calc(var(--profile-photo-size) * -110 / 870), calc(var(--profile-photo-size) * -7.5 / 870));
 }
 
 .tree-live .bark { fill: var(--tree-bark); }
@@ -397,6 +389,87 @@ h1.greeting {
 
 header nav a + a {
   margin-left: 1rem;
+}
+
+/* Season and light/dark pickers, in the homepage's top corner (js/pickers.js). Meant to be easy to miss. */
+.pickers {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  color: var(--muted);
+}
+
+.picker { position: relative; }
+
+.pickers button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pickers svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.picker > button {
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.picker > button:focus-visible,
+.picker > button[aria-expanded="true"] { opacity: 1; }
+
+.picker-menu {
+  position: absolute;
+  top: 40px;
+  right: -4px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+
+.picker-menu[hidden] { display: none; }
+
+.picker-menu button[aria-checked="true"] { color: var(--text); }
+
+.picker-menu button[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--link);
+}
+
+@media (hover: hover) {
+  .picker > button:hover { opacity: 1; }
+  .picker-menu button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+}
+
+@media (prefers-color-scheme: dark) {
+  .picker > button { opacity: 0.65; }
+  .picker-menu { color: #a6a6a6; }
 }
 
 /* Sections */
