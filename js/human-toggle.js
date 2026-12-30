@@ -4,11 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isShowingPhoto = false;
   const profilePhotoUrl = 'images/profile.jpg';
 
-  // Store original tree sources
-  const treeSources = {
-    dark: (window.treeSeason && window.treeSeason.dark) || 'images/tree-outline-white.svg',
-    light: (window.treeSeason && window.treeSeason.img) || 'images/tree.svg' // the season's tree, set inline in the page
-  };
+  const season = window.treeSeason; // the tree being shown now, set inline in the page
 
   const prefetchProfilePhoto = () => {
     const img = new Image();
@@ -39,9 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
       profilePhoto.innerHTML = `<img src="${profilePhotoUrl}" alt="Ilan Bigio">`;
     } else {
       // Show tree
+      profilePhoto.setAttribute('data-season', season.name);
       profilePhoto.innerHTML = `
-        <source srcset="${treeSources.dark}" media="(prefers-color-scheme: dark)">
-        <img src="${treeSources.light}" alt="Tree">
+        <source srcset="${season.dark}" media="(prefers-color-scheme: dark)">
+        <img src="${season.img}" alt="Tree">
       `;
     }
   });

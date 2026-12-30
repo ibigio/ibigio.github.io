@@ -64,7 +64,7 @@
         <script>
           // Which tree to show. The green tree is the default. Spring, fall and winter each run for a few
           // weeks a year (northern seasons, by the visitor's own date), and ?season=spring|fall|winter previews one.
-          // A visitor can also choose one with js/pickers.js, which hands it over for one page load; it isn't remembered.
+          // A visitor can also choose one with js/pickers.js, which swaps the tree in place; it isn't remembered.
           (function () {
             // Dark mode needs its own file: iOS Safari doesn't reliably apply a dark mode rule inside an SVG image.
             var SEASONS = {
@@ -75,19 +75,39 @@
             };
             // Set to false to show the green tree all year; ?season= still previews the others.
             var SCHEDULE_ON = true;
-            var name = 'summer', asked = /[?&]season=(spring|summer|fall|winter)\b/.exec(location.search);
+            var scheduled = 'summer', asked = /[?&]season=(spring|summer|fall|winter)\b/.exec(location.search);
             var now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate(), k, a, b;
             if (SCHEDULE_ON) for (k in SEASONS) if (SEASONS[k].from) {
               a = SEASONS[k].from[0] * 100 + SEASONS[k].from[1]; b = SEASONS[k].to[0] * 100 + SEASONS[k].to[1];
-              if (a <= b ? today >= a && today <= b : today >= a || today <= b) name = k; // winter wraps the new year
+              if (a <= b ? today >= a && today <= b : today >= a || today <= b) scheduled = k; // winter wraps the new year
             }
-            var choice = asked ? asked[1] : null;
-            if (!choice) try { choice = sessionStorage.getItem('season'); sessionStorage.removeItem('season'); } catch (e) {}
-            if (SEASONS.hasOwnProperty(choice)) name = choice; else choice = 'auto';
-            var season = SEASONS[name], holder = document.querySelector('.profile-photo');
-            var img = holder && holder.querySelector('img'), dark = holder && holder.querySelector('source');
-            window.treeSeason = { name: name, choice: choice, img: season.img, dark: season.dark || season.img, live: season.live };
-            if (name !== 'summer' && img) { holder.setAttribute('data-season', name); if (dark) dark.srcset = window.treeSeason.dark; img.src = season.img; }
+            var holder = document.querySelector('.profile-photo'), listeners = [];
+            // What the page is showing. The other scripts read this and follow it with onChange.
+            var T = window.treeSeason = { onChange: function (f) { listeners.push(f); } };
+            function choose(choice) {
+              var s = SEASONS[T.name = choice === 'auto' ? scheduled : choice];
+              T.choice = choice; T.img = s.img; T.dark = s.dark; T.live = s.live;
+            }
+            function showImage() {
+              var img = holder.querySelector('img'), dark = holder.querySelector('source');
+              if (!img || !/tree/.test(img.getAttribute('src'))) return; // the photo is showing instead
+              holder.setAttribute('data-season', T.name);
+              if (dark) dark.srcset = T.dark;
+              img.src = T.img;
+            }
+            // Change season without reloading: 'auto' or a season's name.
+            T.pick = function (choice) {
+              var name = T.name, next = new Image();
+              choose(choice);
+              listeners.forEach(function (f) { f(); });
+              if (T.name === name) return;
+              // Swap the still image only once the new one is ready, so it never shows at the old one's size.
+              name = T.name;
+              next.onload = function () { if (T.name === name) showImage(); };
+              next.src = window.siteTheme && siteTheme.dark() ? T.dark : T.img;
+            };
+            choose(asked ? asked[1] : 'auto');
+            if (T.name !== 'summer' && holder) showImage();
           })();
         </script>
         <script>
@@ -122,9 +142,11 @@
               }
               return out;
             }
-            window.treePile = { max: MAX, x: X, y: Y, scale: scale, spot: spot, draw: draw };
+            // What falls and how it piles up: leaves in most seasons.
+            var LEAVES = { spin: 0, poses: null, spot: spot, draw: draw }, BLOSSOMS = {};
+            var P = window.treePile = { max: MAX, x: X, y: Y, scale: scale };
             // Spring drops whole blossoms, the same flower as on the branches, and they gather in a loose heap.
-            if (window.treeSeason && window.treeSeason.name === 'spring') (function (P) {
+            (function (B) {
               var FLOWER = '<path class="blossom" d="M-10 -12C-15 -30 11 -33 10 -13C29 -23 37 3 15 6C29 23 4 35 0 15C-9 35 -31 19 -15 4C-36 3 -27 -23 -10 -12Z"/><circle class="blossom-eye" r="4.6"/>';
               var COLOURS = ['#ea738d', '#f4929e', '#db5777'];
               // Each resting place: across from the middle of the heap, height off the ground, turn.
@@ -132,26 +154,33 @@
               // Once the heap is full, new blossoms take turns on the top few places.
               function slot(i) { return i < MAX ? i : MAX - 6 + i % 6; }
               function flower(i, sx, sy) { return '<g style="--blossom:' + COLOURS[(slot(i) * 7 + (slot(i) >> 2)) % 3] + '" transform="scale(' + sx + ' ' + sy + ')">' + FLOWER + '</g>'; }
-              P.spin = 200; // degrees a blossom turns on its way down
-              P.spot = function (i) { var h = HEAP[slot(i)]; return { x: X + h[0], y: Y - h[1], rot: h[2], flip: 1, i: slot(i) }; };
+              B.spin = 200; // degrees a blossom turns on its way down
+              B.spot = function (i) { var h = HEAP[slot(i)]; return { x: X + h[0], y: Y - h[1], rot: h[2], flip: 1, i: slot(i) }; };
               // Face on, three-quarter, edge on, curled: the same four poses as the leaves.
-              P.poses = function (i) { return flower(i, 1, 1) + flower(i, 0.78, 1) + flower(i, 0.32, 1) + flower(i, 0.6, 0.9); };
-              P.draw = function (n, top, sink) {
+              B.poses = function (i) { return flower(i, 1, 1) + flower(i, 0.78, 1) + flower(i, 0.32, 1) + flower(i, 0.6, 0.9); };
+              B.draw = function (n, top, sink) {
                 var shown = Math.min(n, MAX), out = '', last = '', i, s, g;
                 if (sink !== undefined) shown = Math.round(shown * sink * sink);
                 for (i = 0; i < shown; i++) {
-                  s = P.spot(i);
+                  s = B.spot(i);
                   g = '<g class="leaf" transform="translate(' + s.x + ' ' + s.y + ') rotate(' + s.rot + ')">' + flower(i, 1, 0.86) + '</g>';
                   if (sink === undefined && i === slot(Math.max(top, 0))) last = g; else out += g;
                 }
                 return out + last;
               };
-            })(window.treePile);
-            var n = 0, holder = document.querySelector('.profile-photo');
-            try { n = Math.max(0, Math.min(MAX, parseInt(localStorage.getItem('tree-leaves'), 10) || 0)); } catch (e) {}
-            // In the season's colour.
-            var season = window.treeSeason || { name: 'summer' };
-            if (n && holder) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" data-season="' + season.name + '" viewBox="0 0 870 655" aria-hidden="true">' + window.treePile.draw(n, n - 1) + '</svg>');
+            })(BLOSSOMS);
+            var season = window.treeSeason, holder = document.querySelector('.profile-photo');
+            function use() {
+              var kind = season.name === 'spring' ? BLOSSOMS : LEAVES, first = holder.querySelector('.tree-pile-first'), k, n = 0;
+              for (k in kind) P[k] = kind[k];
+              if (first) first.parentNode.removeChild(first);
+              if (holder.classList.contains('tree-on') || !/tree/.test(holder.querySelector('img').getAttribute('src'))) return; // the live tree draws its own
+              try { n = Math.max(0, Math.min(MAX, parseInt(localStorage.getItem('tree-leaves'), 10) || 0)); } catch (e) {}
+              // In the season's colour.
+              if (n) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" data-season="' + season.name + '" viewBox="0 0 870 655" aria-hidden="true">' + P.draw(n, n - 1) + '</svg>');
+            }
+            use();
+            season.onChange(use);
           })();
         </script>
       </div>
@@ -179,9 +208,9 @@
     </section>
   </main>
 	  <script defer src="js/explode-loader.js"></script>
-	  <script defer src="js/human-toggle.js"></script>
-	  <script defer src="js/pickers.js?v=4"></script>
-	  <script defer src="js/tree-wind.js?v=17"></script>
+	  <script defer src="js/human-toggle.js?v=2"></script>
+	  <script defer src="js/pickers.js?v=5"></script>
+	  <script defer src="js/tree-wind.js?v=18"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
 	  </script>

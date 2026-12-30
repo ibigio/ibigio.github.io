@@ -21,11 +21,11 @@
       options: [['auto', 'Today', 'today'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']],
       showing: () => season.name,
       choice: () => season.choice,
+      opened: () => { if (season.warm) season.warm(); }, // fetch the other trees while the visitor decides
       choose(value) {
-        // The tree, its pile and what falls from it are all set up as the page loads, so load it again,
-        // handing the choice to that one load. The next visit or refresh is back to today's season.
-        try { if (value !== 'auto') sessionStorage.setItem('season', value); } catch (e) {}
-        if (/[?&]season=/.test(location.search)) location.replace(location.pathname); else location.reload();
+        season.pick(value);
+        // A link can ask for a season; once the visitor picks another, a refresh shouldn't bring the link's back.
+        if (/[?&]season=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
       }
     },
     {
@@ -61,6 +61,7 @@
       menu.hidden = false;
       button.setAttribute('aria-expanded', 'true');
       open = { button, menu };
+      if (p.opened) p.opened();
       if (!e.detail) menu.querySelector('[aria-checked="true"]').focus(); // opened from the keyboard
     });
     menu.addEventListener('click', (e) => {
@@ -93,6 +94,7 @@
       button.focus();
     } else if (e.key === 'Tab') close();
   });
+  season.onChange(update);
   theme.onChange(update);
   update();
   document.body.append(box);

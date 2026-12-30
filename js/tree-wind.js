@@ -1,12 +1,12 @@
 // Wind in the tree. A gust pushes the swing and shakes a leaf loose; the leaves gather by the roots,
 // and a tap on the pile sends a breeze that carries them off. The tree image is swapped for a live
-// copy (images/tree-live.svg) after the page has loaded. Nothing runs unless something is moving,
+// copy (images/tree-live.svg) after the page has loaded, and for another when the season is changed. Nothing runs unless something is moving,
 // and nothing happens at all for visitors who ask for reduced motion.
 (() => {
   const holder = document.querySelector('.profile-photo');
   const P = window.treePile; // the pile's drawing, defined inline in the page so it can paint with the tree
-  const season = window.treeSeason || { name: 'summer', live: 'images/tree-live.svg' }; // set inline in the page
-  if (!holder || !P || !season.live || !window.fetch || !window.DOMParser) return;
+  const season = window.treeSeason; // the season being shown, set inline in the page
+  if (!holder || !P || !season || !window.fetch || !window.DOMParser) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -35,7 +35,7 @@
 
   // ---- leaves and the pile
 
-  const moundScale = P.scale, spot = P.spot;
+  const moundScale = P.scale, spot = (i) => P.spot(i);
   // A season can give its leaves several colours (data-leaves on its drawing); each leaf picks one.
   let palette = [];
   const darker = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.86).toString(16).padStart(2, '0')).join('');
@@ -46,7 +46,7 @@
       const colour = palette[Math.floor(Math.random() * palette.length)];
       g.style.setProperty('--tree-leaf', colour); g.style.setProperty('--tree-leaf-back', darker(colour));
     }
-    g.innerHTML = P.poses ? P.poses(i) : LEAF; // a season can drop something other than leaves
+    g.innerHTML = P.poses ? P.poses(i || 0) : LEAF; // a season can drop something other than leaves
     parent.appendChild(g);
     return g;
   }
@@ -243,22 +243,29 @@
     if (tree && (queued || gusts.length || leaves.length || flyers.length || clearing || angle)) wake();
   }
 
-  function init(text) {
-    const parsed = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+  // Build the live tree for a season. If another one is showing, everything in motion carries on in the
+  // new one: the swing keeps its sway, what is in the air keeps falling, and the old tree fades away on top.
+  function build(text) {
+    const old = svg, parsed = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
     if (!parsed || parsed.nodeName !== 'svg') return;
-    svg = document.importNode(parsed, true);
+    const next = document.importNode(parsed, true);
+    if (!next.querySelector('.seat-rigid') || next.querySelectorAll('.rope').length !== 2 || !['.pile', '.falling', '.gust', '.sweep', '.pile-hit'].every((c) => next.querySelector(c))) return;
+    svg = next;
     svg.setAttribute('data-season', season.name); // style.css colours the leaves and the pile to match
     palette = (svg.getAttribute('data-leaves') || '').split(',').filter((c) => /^#[0-9a-f]{6}$/i.test(c));
     seat = svg.querySelector('.seat-rigid'); ropes = [...svg.querySelectorAll('.rope')];
     pile = svg.querySelector('.pile'); falling = svg.querySelector('.falling');
     gust = svg.querySelector('.gust'); lines = [...gust.querySelectorAll('.wind')];
     sweepLine = svg.querySelector('.sweep'); pileHit = svg.querySelector('.pile-hit');
-    if (!seat || ropes.length !== 2 || !pile || !falling || !sweepLine || !pileHit) return;
 
-    // The pile is remembered on this device, so a returning visitor finds the leaves they left.
-    try { landed = Math.max(0, Math.min(MAX_LEAVES, parseInt(localStorage.getItem(KEY), 10) || 0)); } catch (e) {}
-    dropped = landed;
+    if (!old) try { // the pile is remembered on this device, so a returning visitor finds the leaves they left
+      landed = Math.max(0, Math.min(MAX_LEAVES, parseInt(localStorage.getItem(KEY), 10) || 0));
+      dropped = landed;
+    } catch (e) {}
     renderPile(landed, landed - 1);
+    leaves.forEach((L) => { L.spot = spot(L.i); L.node = makeLeaf(falling, L.i); });
+    flyers.forEach((F) => { F.node = makeLeaf(falling, F.at.i); });
+    if (frameId) draw(Math.floor(clock * FPS) / FPS); else setSwing(0);
 
     // A mouse sends a gust by moving onto the tree; a finger by tapping it. Tapping the pile clears it.
     svg.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { request(); count('tree-gust'); } });
@@ -273,13 +280,31 @@
       lastTouch = now;
     }, { passive: false });
 
+    if (old && holder.contains(old)) {
+      old.style.pointerEvents = 'none';
+      old.after(svg);
+      holder.append(old); // on top, fading
+      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = () => old.remove();
+    }
     mount();
+    if (old) return;
     new MutationObserver(mount).observe(holder, { childList: true });
     // One gust on its own, a few seconds in.
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch(season.live + '?v=16').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
-  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
+  const files = {};
+  const get = (file) => files[file] || (files[file] = fetch(file + '?v=16').then((r) => (r.ok ? r.text() : Promise.reject()))
+    .catch((e) => { delete files[file]; throw e; }));
+  function show() {
+    const { name, live } = season;
+    get(live).then((text) => {
+      if (season.name === name && (!svg || svg.getAttribute('data-season') !== name)) build(text);
+    }).catch(() => {});
+  }
+
+  season.onChange(show);
+  season.warm = () => ['', '-spring', '-fall', '-winter'].forEach((s) => get('images/tree-live' + s + '.svg').catch(() => {}));
+  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(show, { timeout: 2000 }) : setTimeout(show, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();
