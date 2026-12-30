@@ -39,14 +39,14 @@
   // A season can give its leaves several colours (data-leaves on its drawing); each leaf picks one.
   let palette = [];
   const darker = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.86).toString(16).padStart(2, '0')).join('');
-  function makeLeaf(parent) {
+  function makeLeaf(parent, i) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'leaf'); g.setAttribute('visibility', 'hidden');
     if (palette.length) {
       const colour = palette[Math.floor(Math.random() * palette.length)];
       g.style.setProperty('--tree-leaf', colour); g.style.setProperty('--tree-leaf-back', darker(colour));
     }
-    g.innerHTML = LEAF;
+    g.innerHTML = P.poses ? P.poses(i) : LEAF; // a season can drop something other than leaves
     parent.appendChild(g);
     return g;
   }
@@ -92,7 +92,7 @@
     const i = dropped++;
     // Every leaf falls a little differently.
     leaves.push({ t0: clock + rand(0.25, 0.95), i, spot: spot(i), x0: rand(745, 785), amp: rand(34, 54), swings: [3, 4, 5, 5, 6][Math.floor(Math.random() * 5)],
-      dur: rand(2.4, 3.9), dir: Math.random() < 0.5 ? -1 : 1, lift: rand(28, 50), tip: rand(45, 65), node: makeLeaf(falling) });
+      dur: rand(2.4, 3.9), dir: Math.random() < 0.5 ? -1 : 1, lift: rand(28, 50), tip: rand(45, 65), node: makeLeaf(falling, i) });
   }
 
   // A falling leaf slips out from under the canopy, then swings down in U shapes like a pirate-ship ride:
@@ -121,7 +121,7 @@
 
   function fly(at, t, delay, hidden) {
     const F = { t0: t + delay, at, hidden, dur: rand(1.2, 2.2), hop: rand(0, 24), curl: rand(6, 18), endX: rand(400, 450), endY: rand(350, 560),
-      spin: rand(110, 240), way: Math.random() < 0.25 ? 1 : -1, node: makeLeaf(falling) };
+      spin: rand(110, 240), way: Math.random() < 0.25 ? 1 : -1, node: makeLeaf(falling, at.i) };
     flyers.push(F);
     return F;
   }
@@ -137,7 +137,7 @@
     leaves.forEach((L) => {
       const pose = leafPose(clock - L.t0, L);
       L.node.remove();
-      if (pose) fly({ x: pose[0], y: pose[1], rot: pose[2], flip: pose[4] }, clearing.t0, rand(0, 0.2), false);
+      if (pose) fly({ x: pose[0], y: pose[1], rot: pose[2], flip: pose[4], i: L.i }, clearing.t0, rand(0, 0.2), false);
     });
     leaves.length = 0;
     dropped = 0;
@@ -159,7 +159,7 @@
     if (!clearing.fl) {
       const m = n > 2 ? moundScale(n) : 0, from = [];
       if (n > 2) from.push(spot(n - 1));
-      for (let i = n > 2 ? 1 : 0; i < n; i++) from.push(n > 2 ? { x: PILE_X + rand(-85, 85) * m, y: GROUND_Y - rand(6, 50) * m, rot: rand(55, 125), flip: Math.random() < 0.5 ? -1 : 1 } : spot(i));
+      for (let i = n > 2 ? 1 : 0; i < n; i++) from.push(P.poses ? spot(i) : n > 2 ? { x: PILE_X + rand(-85, 85) * m, y: GROUND_Y - rand(6, 50) * m, rot: rand(55, 125), flip: Math.random() < 0.5 ? -1 : 1 } : spot(i));
       // Each leaf goes when the front of the breeze line reaches it, give or take, and one goes last.
       const reach = (at) => 1.1 * Math.max(0, (855 - at.x) / 409);
       from.sort((p, q) => q.x - p.x);
@@ -172,7 +172,7 @@
     if (n > 2) renderPile(n, -1, left > 0.02 ? Math.sqrt(left) : 0);
     else {
       renderPile(0, -1, 0);
-      clearing.fl.forEach((F) => { if (t < F.t0) setLeaf(makeLeaf(pile), F.at.x, F.at.y, F.at.rot, 1, F.at.flip, false, 1); });
+      clearing.fl.forEach((F) => { if (t < F.t0) setLeaf(makeLeaf(pile, F.at.i), F.at.x, F.at.y, F.at.rot, 1, F.at.flip, false, 1); });
     }
     if (!left && !flyers.length) clearing = null;
   }
@@ -190,7 +190,7 @@
       const L = leaves[n], pose = leafPose(t - L.t0, L);
       if (!pose) continue;
       if (pose[6] === 1) { leaves.splice(n, 1); land(L, t); continue; }
-      setLeaf(L.node, pose[0], pose[1], pose[2] + Math.random() * 10 - 5, pose[3], pose[4], pose[5], 1);
+      setLeaf(L.node, pose[0], pose[1], pose[2] + (P.spin || 0) * L.dir * (1 - pose[6]) + Math.random() * 10 - 5, pose[3], pose[4], pose[5], 1);
     }
 
     if (clearing) drawSweep(t);
@@ -279,7 +279,7 @@
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch(season.live + '?v=14').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
+  const load = () => fetch(season.live + '?v=15').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();

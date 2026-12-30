@@ -342,6 +342,15 @@ header {
 .tree-live .hit { fill: transparent; }
 .tree-live .pile-hit.has { cursor: pointer; }
 
+/* Spring's falling blossoms (drawn in index.html). In dark mode they are solid white, like those on the tree. */
+.tree-live .blossom { fill: var(--blossom); }
+.tree-live .blossom-eye { fill: #592333; }
+
+@media (prefers-color-scheme: dark) {
+  .tree-live .blossom { fill: #fff; stroke: var(--bg); stroke-width: 3; }
+  .tree-live .blossom-eye { fill: var(--bg); }
+}
+
 /* Without colour the veins blur together at this size, so in dark mode the pile and winter's leaf clumps are just outlines. */
 @media (prefers-color-scheme: dark) {
   .tree-live .leaf-shape { stroke-width: 7; }

@@ -23,7 +23,7 @@
   <link rel="alternate" type="application/rss+xml" title="Ilan Bigio" href="/feed.xml">
   <link rel="preload" href="/fonts/Satoshi-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -119,11 +119,35 @@
               return out;
             }
             window.treePile = { max: MAX, x: X, y: Y, scale: scale, spot: spot, draw: draw };
+            // Spring drops whole blossoms, the same flower as on the branches, and they gather in a loose heap.
+            if (window.treeSeason && window.treeSeason.name === 'spring') (function (P) {
+              var FLOWER = '<path class="blossom" d="M-10 -12C-15 -30 11 -33 10 -13C29 -23 37 3 15 6C29 23 4 35 0 15C-9 35 -31 19 -15 4C-36 3 -27 -23 -10 -12Z"/><circle class="blossom-eye" r="4.6"/>';
+              var COLOURS = ['#ea738d', '#f4929e', '#db5777'];
+              // Each resting place: across from the middle of the heap, height off the ground, turn.
+              var HEAP = [[-22, 20, 10], [34, 19, -24], [-70, 17, 40], [82, 17, 12], [6, 40, -14], [-46, 38, 28], [56, 38, 50], [-18, 58, -35], [32, 57, 18], [-94, 14, 5], [106, 14, -20], [8, 76, 30]];
+              // Once the heap is full, new blossoms take turns on the top few places.
+              function slot(i) { return i < MAX ? i : MAX - 6 + i % 6; }
+              function flower(i, sx, sy) { return '<g style="--blossom:' + COLOURS[(slot(i) * 7 + (slot(i) >> 2)) % 3] + '" transform="scale(' + sx + ' ' + sy + ')">' + FLOWER + '</g>'; }
+              P.spin = 200; // degrees a blossom turns on its way down
+              P.spot = function (i) { var h = HEAP[slot(i)]; return { x: X + h[0], y: Y - h[1], rot: h[2], flip: 1, i: slot(i) }; };
+              // Face on, three-quarter, edge on, curled: the same four poses as the leaves.
+              P.poses = function (i) { return flower(i, 1, 1) + flower(i, 0.78, 1) + flower(i, 0.32, 1) + flower(i, 0.6, 0.9); };
+              P.draw = function (n, top, sink) {
+                var shown = Math.min(n, MAX), out = '', last = '', i, s, g;
+                if (sink !== undefined) shown = Math.round(shown * sink * sink);
+                for (i = 0; i < shown; i++) {
+                  s = P.spot(i);
+                  g = '<g class="leaf" transform="translate(' + s.x + ' ' + s.y + ') rotate(' + s.rot + ')">' + flower(i, 1, 0.86) + '</g>';
+                  if (sink === undefined && i === slot(Math.max(top, 0))) last = g; else out += g;
+                }
+                return out + last;
+              };
+            })(window.treePile);
             var n = 0, holder = document.querySelector('.profile-photo');
             try { n = Math.max(0, Math.min(MAX, parseInt(localStorage.getItem('tree-leaves'), 10) || 0)); } catch (e) {}
             // In the season's colour.
             var season = window.treeSeason || { name: 'summer' };
-            if (n && holder) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" data-season="' + season.name + '" viewBox="0 0 870 655" aria-hidden="true">' + draw(n, n - 1) + '</svg>');
+            if (n && holder) holder.insertAdjacentHTML('beforeend', '<svg class="tree-live tree-pile-first" data-season="' + season.name + '" viewBox="0 0 870 655" aria-hidden="true">' + window.treePile.draw(n, n - 1) + '</svg>');
           })();
         </script>
       </div>
@@ -152,7 +176,7 @@
   </main>
 	  <script defer src="js/explode-loader.js"></script>
 	  <script defer src="js/human-toggle.js"></script>
-	  <script defer src="js/tree-wind.js?v=15"></script>
+	  <script defer src="js/tree-wind.js?v=16"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
 	  </script>
