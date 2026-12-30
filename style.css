@@ -332,11 +332,12 @@ header {
 .tree-live .hit { fill: transparent; }
 .tree-live .pile-hit.has { cursor: pointer; }
 
-/* Without colour the veins blur together at this size, so in dark mode the pile is just its outline. */
+/* Without colour the veins blur together at this size, so in dark mode the pile and winter's leaf clumps are just outlines. */
 @media (prefers-color-scheme: dark) {
   .tree-live .leaf-shape { stroke-width: 7; }
   .tree-live .pile .leaf-rib,
-  .tree-pile-first .leaf-rib { display: none; }
+  .tree-pile-first .leaf-rib,
+  .tree-live .clump-rib { display: none; }
 }
 
 .illustration-icon {
