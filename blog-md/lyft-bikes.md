@@ -355,7 +355,7 @@ Then another. They start to trickle in, slowly at first, then suddenly flood my 
 Bike 12539 unlocked
 ```
 
-<img src="/images/blog/lyft-bikes/jonah-hill-excited.webp" alt="Jonah Hill screaming in excitement" width="401" height="313" loading="lazy">
+<img src="/images/blog/lyft-bikes/jonah-hill-excited.webp?v=2" alt="Jonah Hill screaming in excitement" width="401" height="313" loading="lazy">
 
 Hellllll yeah! Oh my freaking god it worked! It actually wor–
 
