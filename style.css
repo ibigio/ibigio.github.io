@@ -320,6 +320,16 @@ header {
   margin-left: calc(var(--profile-photo-size) * -80 / 870);
 }
 
+/* The spring drawing is wider and a little taller, for the same reason. */
+.profile-photo[data-season="spring"] { overflow: visible; }
+
+.profile-photo[data-season="spring"] > img[src*="tree-spring"] {
+  width: calc(var(--profile-photo-size) * 1090 / 870);
+  max-width: none;
+  margin-left: calc(var(--profile-photo-size) * -110 / 870);
+  transform: translateY(calc(var(--profile-photo-size) * -7.5 / 870));
+}
+
 .tree-live .bark { fill: var(--tree-bark); }
 .tree-live .seat { fill: var(--tree-seat); }
 .tree-live .rope { fill: none; stroke: var(--tree-ink); stroke-width: 9.5; }

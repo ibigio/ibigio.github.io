@@ -279,7 +279,7 @@
     setTimeout(() => { if (!clock) request(); }, 2500 + Math.random() * 2500);
   }
 
-  const load = () => fetch(season.live + '?v=13').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
+  const load = () => fetch(season.live + '?v=14').then((r) => (r.ok ? r.text() : Promise.reject())).then(init).catch(() => {});
   const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : setTimeout(load, 200));
   if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
 })();
