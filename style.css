@@ -274,6 +274,7 @@ header {
 .tree-live .ink { fill: var(--tree-ink); }
 .tree-live .leafy { fill: var(--tree-leaf); }
 .tree-live .snow { fill: #fbfcfc; }
+.tree-live .clump { fill: var(--tree-leaf); stroke: var(--tree-ink); stroke-width: 8; stroke-linejoin: round; }
 
 /* Seasons: what falls and piles up takes the season's colour. */
 .tree-live[data-season="spring"] {
