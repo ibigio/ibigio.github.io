@@ -237,8 +237,24 @@ header {
   object-fit: contain;
 }
 
-.profile-photo img[src*="profile.jpg"] {
-  object-fit: cover;
+/* The photo: a cutout as wide as the tree, with the original laid invisibly on top (js/human-toggle.js). */
+.profile-photo.is-human {
+  overflow: visible;
+  border-radius: 0;
+}
+
+.profile-photo.is-human img {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 148px;
+  max-width: none;
+}
+
+.profile-photo.is-human .human-original {
+  z-index: 1;
+  width: var(--profile-photo-size);
+  opacity: 0;
 }
 
 /* The live tree: js/tree-wind.js lays images/tree-live.svg over the tree image so the
