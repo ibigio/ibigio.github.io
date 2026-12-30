@@ -8,7 +8,7 @@
   const ICONS = {
     today: icon('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10H20.5M8 2.5V6.5M16 2.5V6.5"/>'),
     spring: icon('<circle cx="12" cy="12" r="2.2"/>' + turned([0, 72, 144, 216, 288], 'M12 9.8C8.6 7.5 9 2.5 12 2.5S15.4 7.5 12 9.8Z')),
-    summer: icon('<path d="M3 12.5A9 9 0 0 1 21 12.5ZM12 3.5V21M12 3.5C8.5 6 8 9.5 8.2 12.5M12 3.5C15.5 6 16 9.5 15.8 12.5M6 21H18"/>'),
+    summer: icon('<g transform="rotate(-35 11 11)"><path d="M2.5 11A8.5 8.5 0 0 1 19.5 11ZM11 11V22.5M11 2.5C7.8 5 7.3 8 7.4 11M11 2.5C14.2 5 14.7 8 14.6 11"/></g><path d="M11.5 21.3H21.5"/>'),
     fall: icon('<path d="M5 20C6 16 9 12 13 9M6.5 17C2 9 9 3 20 3C21 14 14 21 6.5 17Z"/>'),
     winter: icon(turned([0, 60, 120], 'M12 2V22M9.5 4.5L12 7L14.5 4.5M9.5 19.5L12 17L14.5 19.5')),
     device: icon('<rect x="4.5" y="4.5" width="15" height="11" rx="1.8"/><path d="M2 19.5H22"/>'),
