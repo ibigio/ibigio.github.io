@@ -22,8 +22,9 @@
       showing: () => season.name,
       choice: () => season.choice,
       choose(value) {
-        try { if (value === 'auto') localStorage.removeItem('season'); else localStorage.setItem('season', value); } catch (e) {}
-        // The tree, its pile and what falls from it are all set up as the page loads, so load it again.
+        // The tree, its pile and what falls from it are all set up as the page loads, so load it again,
+        // handing the choice to that one load. The next visit or refresh is back to today's season.
+        try { if (value !== 'auto') sessionStorage.setItem('season', value); } catch (e) {}
         if (/[?&]season=/.test(location.search)) location.replace(location.pathname); else location.reload();
       }
     },

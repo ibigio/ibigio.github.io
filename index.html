@@ -64,7 +64,7 @@
         <script>
           // Which tree to show. The green tree is the default. Spring, fall and winter each run for a few
           // weeks a year (northern seasons, by the visitor's own date), and ?season=spring|fall|winter previews one.
-          // A visitor can also choose one with js/pickers.js, which remembers it under 'season'.
+          // A visitor can also choose one with js/pickers.js, which hands it over for one page load; it isn't remembered.
           (function () {
             // Dark mode needs its own file: iOS Safari doesn't reliably apply a dark mode rule inside an SVG image.
             var SEASONS = {
@@ -82,7 +82,7 @@
               if (a <= b ? today >= a && today <= b : today >= a || today <= b) name = k; // winter wraps the new year
             }
             var choice = asked ? asked[1] : null;
-            if (!choice) try { choice = localStorage.getItem('season'); } catch (e) {}
+            if (!choice) try { choice = sessionStorage.getItem('season'); sessionStorage.removeItem('season'); } catch (e) {}
             if (SEASONS.hasOwnProperty(choice)) name = choice; else choice = 'auto';
             var season = SEASONS[name], holder = document.querySelector('.profile-photo');
             var img = holder && holder.querySelector('img'), dark = holder && holder.querySelector('source');
@@ -180,7 +180,7 @@
   </main>
 	  <script defer src="js/explode-loader.js"></script>
 	  <script defer src="js/human-toggle.js"></script>
-	  <script defer src="js/pickers.js"></script>
+	  <script defer src="js/pickers.js?v=2"></script>
 	  <script defer src="js/tree-wind.js?v=17"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
