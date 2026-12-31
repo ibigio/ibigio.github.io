@@ -430,7 +430,8 @@ header nav a + a {
 }
 
 .picker > button {
-  opacity: 0.45;
+  color: #8a7568; /* grey with a hint of the tree's bark */
+  opacity: 0.6;
   transition: opacity 0.15s ease;
 }
 
@@ -469,7 +470,7 @@ header nav a + a {
 }
 
 @media (prefers-color-scheme: dark) {
-  .picker > button { opacity: 0.65; }
+  .picker > button { color: var(--muted); opacity: 0.65; }
   .picker-menu { color: #a6a6a6; }
 }
 
