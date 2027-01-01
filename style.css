@@ -283,8 +283,8 @@ header {
 }
 
 .tree-live[data-season="fall"] {
-  --tree-leaf: #e6a244;
-  --tree-leaf-back: #db8040;
+  --tree-leaf: #ee9350;
+  --tree-leaf-back: #e57f4a;
 }
 
 /* Winter: the last dry leaves. */
