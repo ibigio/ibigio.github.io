@@ -294,7 +294,7 @@
   }
 
   const files = {};
-  const get = (file) => files[file] || (files[file] = fetch(file + '?v=17').then((r) => (r.ok ? r.text() : Promise.reject()))
+  const get = (file) => files[file] || (files[file] = fetch(file + '?v=18').then((r) => (r.ok ? r.text() : Promise.reject()))
     .catch((e) => { delete files[file]; throw e; }));
   function show() {
     const { name, live } = season;
