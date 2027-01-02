@@ -389,11 +389,6 @@ h1.greeting {
   max-width: 480px;
 }
 
-/* Second sentence starts its own line, so "human." ends the first. */
-.bio-now {
-  display: block;
-}
-
 header nav a + a {
   margin-left: 1rem;
 }
@@ -557,11 +552,6 @@ li i {
 
   .bio {
     max-width: 100%;
-  }
-
-  /* On a phone both sentences wrap, so let them run on as one paragraph. */
-  .bio-now {
-    display: inline;
   }
 
   .blurb {
