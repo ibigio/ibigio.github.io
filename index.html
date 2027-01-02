@@ -23,7 +23,7 @@
   <link rel="alternate" type="application/rss+xml" title="Ilan Bigio" href="/feed.xml">
   <link rel="preload" href="/fonts/Satoshi-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <script src="js/theme.js"></script>
   <script type="application/ld+json">
     {
@@ -118,6 +118,9 @@
             var LEAF = '<path class="leaf-shape" d="M-4 -30C18 -20 16 14 4 30C-10 14 -14 -14 -4 -30Z"/><path class="leaf-rib" d="M-2 -20C4 -6 4 8 3 20"/>';
             var RIBS = ['M-40 -41C-37 -30 -28 -25 -17 -28', 'M11 -47C12 -35 22 -30 33 -33', 'M-79 -27C-70 -22 -62 -22 -56 -26'];
             function scale(n) { return 0.5 + 0.5 * (Math.min(n, MAX) - 3) / (MAX - 3); }
+            // Each leaf picks one of three shades at random and keeps it; fresh picks again for a new leaf.
+            var shades = [];
+            function shade(i, fresh) { if (fresh || shades[i] === undefined) shades[i] = Math.floor(Math.random() * 3); return shades[i]; }
             // Where the i-th leaf rests: the first two on the ground, later ones on top of the mound.
             function spot(i) {
               if (i < 2) return { x: X + (i ? 26 : -14), y: 628, rot: 90 + (i ? 12 : -8), flip: i ? -1 : 1 };
@@ -144,7 +147,7 @@
             }
             // What falls and how it piles up: leaves in most seasons.
             var LEAVES = { spin: 0, poses: null, spot: spot, draw: draw }, BLOSSOMS = {};
-            var P = window.treePile = { max: MAX, x: X, y: Y, scale: scale, shade: function (i) { return i * 3 % 5; } };
+            var P = window.treePile = { max: MAX, x: X, y: Y, scale: scale, shade: shade };
             // Spring drops whole blossoms, the same flower as on the branches, and they gather in a loose heap.
             (function (B) {
               var FLOWER = '<path class="blossom" d="M-10 -12C-15 -30 11 -33 10 -13C29 -23 37 3 15 6C29 23 4 35 0 15C-9 35 -31 19 -15 4C-36 3 -27 -23 -10 -12Z"/><circle class="blossom-eye" r="4.6"/>';
@@ -210,7 +213,7 @@
 	  <script defer src="js/explode-loader.js"></script>
 	  <script defer src="js/human-toggle.js?v=4"></script>
 	  <script defer src="js/pickers.js?v=5"></script>
-	  <script defer src="js/tree-wind.js?v=21"></script>
+	  <script defer src="js/tree-wind.js?v=22"></script>
 	  <script>
 fetch('images/tree.txt').then(r => r.text()).then(t => console.log(t));
 	  </script>

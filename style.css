@@ -287,11 +287,9 @@ header {
   --tree-leaf-back: #b85236;
 }
 
-/* Each fallen leaf is one of the canopy's shades (the fifth is the colour above). */
-.tree-live[data-season="fall"] .leaf[data-shade="1"] { --tree-leaf: #db7741; --tree-leaf-back: #c46636; }
-.tree-live[data-season="fall"] .leaf[data-shade="2"] { --tree-leaf: #f2af53; --tree-leaf-back: #db9640; }
-.tree-live[data-season="fall"] .leaf[data-shade="3"] { --tree-leaf: #963e2c; --tree-leaf-back: #7f3224; }
-.tree-live[data-season="fall"] .leaf[data-shade="4"] { --tree-leaf: #e28f48; --tree-leaf-back: #cb7a39; }
+/* Each fallen leaf is, at random, the canopy's rust (above), the gold of its specks or the orange halfway between. */
+.tree-live[data-season="fall"] .leaf[data-shade="1"] { --tree-leaf: #f2af53; --tree-leaf-back: #db9640; }
+.tree-live[data-season="fall"] .leaf[data-shade="2"] { --tree-leaf: #e18842; --tree-leaf-back: #c97536; }
 
 /* Winter: the last dry leaves. */
 .tree-live[data-season="winter"] {

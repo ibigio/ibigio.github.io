@@ -86,6 +86,7 @@
     gusts.push(clock);
     power = rand(0.75, 1.25);
     const i = dropped++;
+    P.shade(i, true);
     // Every leaf falls a little differently.
     leaves.push({ t0: clock + rand(0.25, 0.95), i, spot: spot(i), x0: rand(745, 785), amp: rand(34, 54), swings: [3, 4, 5, 5, 6][Math.floor(Math.random() * 5)],
       dur: rand(2.4, 3.9), dir: Math.random() < 0.5 ? -1 : 1, lift: rand(28, 50), tip: rand(45, 65), node: makeLeaf(falling, i) });
