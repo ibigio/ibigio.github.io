@@ -27,6 +27,7 @@ from pathlib import Path
 
 SITE = "https://ilanbigio.com"
 items = []
+posts = []
 for md in sorted(Path("blog-md").glob("*.md")):
     text = md.read_text()
     m = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
@@ -40,6 +41,7 @@ for md in sorted(Path("blog-md").glob("*.md")):
     first_para = re.sub(r"[*_`]", "", " ".join(first_para.split()))
     date = datetime.strptime(meta["published"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
     url = f"{SITE}/blog/{meta.get('slug', md.stem)}"
+    posts.append((date, meta["title"], f"/blog/{meta.get('slug', md.stem)}"))
     items.append((date, f"""    <item>
       <title>{html.escape(meta['title'])}</title>
       <link>{url}</link>
@@ -64,4 +66,21 @@ Path("feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 </rss>
 """)
 print(f"Built: feed.xml ({len(items)} post{'s' if len(items) != 1 else ''})")
+
+# Writing page (blog/index.html): every post, newest first, under its year.
+# The homepage list in index.html is hand-picked and separate.
+posts.sort(reverse=True)
+rows, year = [], None
+for date, title, url in posts:
+    if date.year != year:
+        if year is not None:
+            rows.append("    </ul>")
+        year = date.year
+        rows += [f'    <p class="year">{year}</p>', '    <ul class="post-list">']
+    rows.append(f'      <li><a href="{url}">{html.escape(title)}</a></li>')
+if posts:
+    rows.append("    </ul>")
+page = Path("blog/index.html")
+page.write_text(re.sub(r"(<!-- posts:start[^>]*-->\n).*?( *<!-- posts:end -->)", lambda m: m.group(1) + "\n".join(rows) + "\n" + m.group(2), page.read_text(), flags=re.S))
+print(f"Built: blog/index.html ({len(posts)} post{'s' if len(posts) != 1 else ''})")
 PY

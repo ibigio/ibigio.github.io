@@ -568,18 +568,6 @@ li i {
     max-width: 100%;
   }
 
-  /* Post rows: title, then the date on its own quiet line, so a wrapped
-     title doesn't change color mid-line. */
-  .posts .sep {
-    display: none;
-  }
-
-  /* Same size and colour as on desktop; its own line sets it apart. */
-  .posts li i {
-    display: block;
-    color: var(--text);
-  }
-
   header nav {
     margin-top: 3rem;
     text-align: center;
@@ -1137,4 +1125,10 @@ em { font-style: italic; }
 article ul.post-list {
   list-style: none;
   padding-left: 0;
+}
+
+/* Writing index: the year sits once above its posts, in the quiet grey. */
+.year {
+  color: var(--muted);
+  margin: 1.6em 0 0.5em;
 }
