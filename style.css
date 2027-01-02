@@ -574,11 +574,10 @@ li i {
     display: none;
   }
 
-  /* Text colour, like the date on desktop; the smaller size alone sets it apart. */
+  /* Same size and colour as on desktop; its own line sets it apart. */
   .posts li i {
     display: block;
     color: var(--text);
-    font-size: 0.9rem;
   }
 
   header nav {
