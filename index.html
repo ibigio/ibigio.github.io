@@ -118,14 +118,9 @@
             var LEAF = '<path class="leaf-shape" d="M-4 -30C18 -20 16 14 4 30C-10 14 -14 -14 -4 -30Z"/><path class="leaf-rib" d="M-2 -20C4 -6 4 8 3 20"/>';
             var RIBS = ['M-40 -41C-37 -30 -28 -25 -17 -28', 'M11 -47C12 -35 22 -30 33 -33', 'M-79 -27C-70 -22 -62 -22 -56 -26'];
             function scale(n) { return 0.5 + 0.5 * (Math.min(n, MAX) - 3) / (MAX - 3); }
-            // Each leaf gets one of three shades and keeps it; fresh picks again for a new leaf. They come from a
-            // shuffled bag holding one of each, so the order is random but never the same three times running.
-            var shades = [], bag = [];
-            function shade(i, fresh) {
-              if (!bag.length) bag = [0, 1, 2];
-              if (fresh || shades[i] === undefined) shades[i] = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
-              return shades[i];
-            }
+            // Each leaf picks one of three shades at random and keeps it; fresh picks again for a new leaf.
+            var shades = [];
+            function shade(i, fresh) { if (fresh || shades[i] === undefined) shades[i] = Math.floor(Math.random() * 3); return shades[i]; }
             // Where the i-th leaf rests: the first two on the ground, later ones on top of the mound.
             function spot(i) {
               if (i < 2) return { x: X + (i ? 26 : -14), y: 628, rot: 90 + (i ? 12 : -8), flip: i ? -1 : 1 };
