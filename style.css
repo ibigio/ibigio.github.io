@@ -559,6 +559,11 @@ li i {
     max-width: 100%;
   }
 
+  /* On a phone the bio runs on as one paragraph. */
+  .bio-now {
+    display: inline;
+  }
+
   .blurb {
     max-width: 100%;
   }
