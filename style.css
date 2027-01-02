@@ -283,13 +283,14 @@ header {
 }
 
 .tree-live[data-season="fall"] {
-  --tree-leaf: #cb633e;
-  --tree-leaf-back: #b85236;
+  --tree-leaf: #cb6a2f;
+  --tree-leaf-back: #ba582b;
 }
 
-/* Each fallen leaf is, at random, the canopy's rust (above), the gold of its specks or the orange halfway between. */
-.tree-live[data-season="fall"] .leaf[data-shade="1"] { --tree-leaf: #f2af53; --tree-leaf-back: #db9640; }
-.tree-live[data-season="fall"] .leaf[data-shade="2"] { --tree-leaf: #e18842; --tree-leaf-back: #c97536; }
+/* The pile is the canopy's colour (above). Each fallen leaf is, at random, red, yellow or orange. */
+.tree-live[data-season="fall"] .leaf[data-shade="0"] { --tree-leaf: #c9532f; --tree-leaf-back: #b04526; }
+.tree-live[data-season="fall"] .leaf[data-shade="1"] { --tree-leaf: #f6c93c; --tree-leaf-back: #e0b02c; }
+.tree-live[data-season="fall"] .leaf[data-shade="2"] { --tree-leaf: #e58f33; --tree-leaf-back: #cd7b28; }
 
 /* Winter: the last dry leaves. */
 .tree-live[data-season="winter"] {
