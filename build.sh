@@ -83,4 +83,16 @@ if posts:
 page = Path("blog/index.html")
 page.write_text(re.sub(r"(<!-- posts:start[^>]*-->\n).*?( *<!-- posts:end -->)", lambda m: m.group(1) + "\n".join(rows) + "\n" + m.group(2), page.read_text(), flags=re.S))
 print(f"Built: blog/index.html ({len(posts)} post{'s' if len(posts) != 1 else ''})")
+
+# sitemap.xml: every page, plus the photo as the homepage's image (it only
+# appears after tapping "human", so search engines can't see it on load).
+pages = [f"""  <url>
+    <loc>{SITE}/</loc>
+    <image:image><image:loc>{SITE}/images/profile.jpg</image:loc></image:image>
+  </url>""", f"  <url><loc>{SITE}/blog/</loc></url>"]
+pages += [f"  <url><loc>{SITE}{url}</loc></url>" for _, _, url in posts]
+Path("sitemap.xml").write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+""" + "\n".join(pages) + "\n</urlset>\n")
+print(f"Built: sitemap.xml ({len(pages)} pages)")
 PY
