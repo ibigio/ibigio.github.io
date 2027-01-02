@@ -36,16 +36,10 @@
   // ---- leaves and the pile
 
   const moundScale = P.scale, spot = (i) => P.spot(i);
-  // A season can give its leaves several colours (data-leaves on its drawing); each leaf picks one.
-  let palette = [];
-  const darker = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.86).toString(16).padStart(2, '0')).join('');
   function makeLeaf(parent, i) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'leaf'); g.setAttribute('visibility', 'hidden');
-    if (palette.length) {
-      const colour = palette[Math.floor(Math.random() * palette.length)];
-      g.style.setProperty('--tree-leaf', colour); g.style.setProperty('--tree-leaf-back', darker(colour));
-    }
+    g.setAttribute('data-shade', P.shade(i || 0)); // style.css can colour each shade; a leaf keeps its own from branch to pile
     g.innerHTML = P.poses ? P.poses(i || 0) : LEAF; // a season can drop something other than leaves
     parent.appendChild(g);
     return g;
@@ -57,7 +51,9 @@
     for (let i = 0; i < node.children.length; i++) node.children[i].setAttribute('visibility', i === pose ? 'inherit' : 'hidden');
   }
   // Draw the pile for n leaves with the newest (index top) lying on it. `sink` (0..1) draws only a shrunken mound.
+  let topLeaf = 0; // which leaf lies on top
   function renderPile(n, top, sink) {
+    if (sink === undefined) topLeaf = Math.max(top, 0);
     pile.innerHTML = P.draw(n, top, sink);
     const there = n > 0 && sink === undefined;
     pileHit.setAttribute('class', there ? 'hit pile-hit has' : 'hit pile-hit');
@@ -158,8 +154,8 @@
     dash(sweepLine, a / 1.2);
     if (!clearing.fl) {
       const m = n > 2 ? moundScale(n) : 0, from = [];
-      if (n > 2) from.push(spot(n - 1));
-      for (let i = n > 2 ? 1 : 0; i < n; i++) from.push(P.poses ? spot(i) : n > 2 ? { x: PILE_X + rand(-85, 85) * m, y: GROUND_Y - rand(6, 50) * m, rot: rand(55, 125), flip: Math.random() < 0.5 ? -1 : 1 } : spot(i));
+      if (n > 2) from.push(Object.assign({ i: topLeaf }, spot(n - 1)));
+      for (let i = n > 2 ? 1 : 0; i < n; i++) from.push(P.poses ? spot(i) : n > 2 ? { x: PILE_X + rand(-85, 85) * m, y: GROUND_Y - rand(6, 50) * m, rot: rand(55, 125), flip: Math.random() < 0.5 ? -1 : 1, i } : Object.assign({ i }, spot(i)));
       // Each leaf goes when the front of the breeze line reaches it, give or take, and one goes last.
       const reach = (at) => 1.1 * Math.max(0, (855 - at.x) / 409);
       from.sort((p, q) => q.x - p.x);
@@ -252,7 +248,6 @@
     if (!next.querySelector('.seat-rigid') || next.querySelectorAll('.rope').length !== 2 || !['.pile', '.falling', '.gust', '.sweep', '.pile-hit'].every((c) => next.querySelector(c))) return;
     svg = next;
     svg.setAttribute('data-season', season.name); // style.css colours the leaves and the pile to match
-    palette = (svg.getAttribute('data-leaves') || '').split(',').filter((c) => /^#[0-9a-f]{6}$/i.test(c));
     seat = svg.querySelector('.seat-rigid'); ropes = [...svg.querySelectorAll('.rope')];
     pile = svg.querySelector('.pile'); falling = svg.querySelector('.falling');
     gust = svg.querySelector('.gust'); lines = [...gust.querySelectorAll('.wind')];
@@ -294,7 +289,7 @@
   }
 
   const files = {};
-  const get = (file) => files[file] || (files[file] = fetch(file + '?v=18').then((r) => (r.ok ? r.text() : Promise.reject()))
+  const get = (file) => files[file] || (files[file] = fetch(file + '?v=19').then((r) => (r.ok ? r.text() : Promise.reject()))
     .catch((e) => { delete files[file]; throw e; }));
   function show() {
     const { name, live } = season;

@@ -287,6 +287,12 @@ header {
   --tree-leaf-back: #b85236;
 }
 
+/* Each fallen leaf is one of the canopy's shades (the fifth is the colour above). */
+.tree-live[data-season="fall"] .leaf[data-shade="1"] { --tree-leaf: #db7741; --tree-leaf-back: #c46636; }
+.tree-live[data-season="fall"] .leaf[data-shade="2"] { --tree-leaf: #f2af53; --tree-leaf-back: #db9640; }
+.tree-live[data-season="fall"] .leaf[data-shade="3"] { --tree-leaf: #963e2c; --tree-leaf-back: #7f3224; }
+.tree-live[data-season="fall"] .leaf[data-shade="4"] { --tree-leaf: #e28f48; --tree-leaf-back: #cb7a39; }
+
 /* Winter: the last dry leaves. */
 .tree-live[data-season="winter"] {
   --tree-leaf: #a9805a;
@@ -296,7 +302,8 @@ header {
 /* Dark mode is the outline tree in every season: white lines, shapes filled with the page colour. */
 @media (prefers-color-scheme: dark) {
   .tree-live,
-  .tree-live[data-season] {
+  .tree-live[data-season],
+  .tree-live[data-season] .leaf[data-shade] {
     --tree-ink: #fff;
     --tree-leaf: var(--bg);
     --tree-leaf-back: var(--bg);
