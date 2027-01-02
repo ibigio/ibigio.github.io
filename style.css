@@ -389,6 +389,11 @@ h1.greeting {
   max-width: 480px;
 }
 
+/* Second sentence starts its own line, so "human." ends the first. */
+.bio-now {
+  display: block;
+}
+
 header nav a + a {
   margin-left: 1rem;
 }
